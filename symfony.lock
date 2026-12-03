@@ -105,18 +105,6 @@
     "doctrine/sql-formatter": {
         "version": "1.1.1"
     },
-    "friendsofphp/php-cs-fixer": {
-        "version": "3.0",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "master",
-            "version": "3.0",
-            "ref": "be2103eb4a20942e28a6dd87736669b757132435"
-        },
-        "files": [
-            ".php-cs-fixer.dist.php"
-        ]
-    },
     "friendsofphp/proxy-manager-lts": {
         "version": "v1.0.2"
     },
@@ -185,9 +173,6 @@
     "nikic/php-parser": {
         "version": "v4.10.2"
     },
-    "php-cs-fixer/diff": {
-        "version": "v1.3.1"
-    },
     "phpstan/phpstan": {
         "version": "0.12.85"
     },
@@ -211,9 +196,6 @@
     },
     "ralouphie/getallheaders": {
         "version": "3.0.3"
-    },
-    "rector/rector": {
-        "version": "0.10.21"
     },
     "sensio/framework-extra-bundle": {
         "version": "5.2",
