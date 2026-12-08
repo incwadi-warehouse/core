@@ -312,7 +312,6 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => $title,
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
