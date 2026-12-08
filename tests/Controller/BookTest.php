@@ -318,4 +318,59 @@ class BookTest extends WebTestCase
 
         $this->assertEquals('The book was successfully deleted.', $request->msg);
     }
+
+    public function testFindRequiresAuthentication()
+    {
+        $this->client->setServerParameter('HTTP_Authorization', '');
+        $this->client->request('GET', '/api/book/find', [
+            'options' => json_encode(['term' => 'book']),
+        ]);
+
+        $this->assertEquals(401, $this->client->getResponse()->getStatusCode());
+
+        $this->client->request('POST', '/api/login_check', [], [], [
+            'CONTENT_TYPE' => 'application/json',
+        ], json_encode(['username' => 'admin', 'password' => 'password']));
+        $token = json_decode($this->client->getResponse()->getContent(), true)['token'];
+        $this->client->setServerParameter('HTTP_Authorization', sprintf('Bearer %s', $token));
+    }
+
+    public function testFindFiltersByTitleAndIncludesSoldBooks()
+    {
+        $title = 'find-'.uniqid();
+
+        $request = $this->request('/api/book/new', 'POST', [], [
+            'title' => $title,
+            'author' => 'surname,firstname',
+            'genre' => $this->genreId,
+            'price' => '1.00',
+            'sold' => false,
+            'removed' => false,
+            'releaseYear' => 2019,
+            'added' => 12345,
+            'cond' => $this->conditionId,
+            'format' => $this->formatId,
+        ]);
+        $id = $request->id;
+
+        $this->request('/api/book/sell/'.$id, 'PUT');
+
+        $request = $this->request('/api/book/find', 'GET', [
+            'options' => json_encode([
+                'term' => $title,
+                'filter' => [
+                    ['field' => 'title', 'operator' => 'eq', 'value' => $title],
+                ],
+            ]),
+        ]);
+
+        $this->assertEquals(1, $request->counter);
+        $this->assertCount(1, $request->books);
+        $this->assertEquals($id, $request->books[0]->id);
+        $this->assertTrue($request->books[0]->sold);
+
+        $request = $this->request('/api/book/'.$id, 'DELETE');
+
+        $this->assertEquals('The book was successfully deleted.', $request->msg);
+    }
 }

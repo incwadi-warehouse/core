@@ -14,6 +14,8 @@ class BookTest extends WebTestCase
 
     protected int $formatId;
 
+    private array $extraBooks = [];
+
     public function setUp(): void
     {
         $this->buildClient();
@@ -55,6 +57,12 @@ class BookTest extends WebTestCase
 
     public function tearDown(): void
     {
+        foreach ($this->extraBooks as $id) {
+            $request = $this->request('/api/book/'.$id, 'DELETE');
+
+            $this->assertEquals('The book was successfully deleted.', $request->msg);
+        }
+
         // delete book
         $request = $this->request('/api/book/'.$this->book, 'DELETE');
 
@@ -131,5 +139,131 @@ class BookTest extends WebTestCase
 
         $this->assertIsArray($request->books);
         $this->assertIsInt($request->counter);
+    }
+
+    public function testFindReturnsBookWithoutGenre()
+    {
+        $title = $this->createExtraBook();
+
+        $request = $this->findPublic($title);
+
+        $this->assertEquals(1, $request->counter);
+        $this->assertEquals($title, $request->books[0]->title);
+        $this->assertNull($request->books[0]->genre);
+    }
+
+    public function testFindHidesSoldReservedAndRemovedBooks()
+    {
+        $title = $this->createExtraBook();
+        $id = $this->extraBooks[0];
+
+        $this->assertEquals(1, $this->findPublic($title)->counter);
+
+        foreach (['sell', 'reserve', 'remove'] as $action) {
+            $this->request('/api/book/'.$action.'/'.$id, 'PUT');
+
+            $this->assertEquals(0, $this->findPublic($title)->counter, 'Book visible after '.$action);
+
+            $this->request('/api/book/'.$action.'/'.$id, 'PUT');
+
+            $this->assertEquals(1, $this->findPublic($title)->counter, 'Book not visible after reverting '.$action);
+        }
+    }
+
+    public function testFindCannotBypassForcedFiltersWithSoldFilter()
+    {
+        $title = $this->createExtraBook();
+
+        $this->request('/api/book/sell/'.$this->extraBooks[0], 'PUT');
+
+        $request = $this->findPublic($title, [
+            ['field' => 'sold', 'operator' => 'eq', 'value' => '1'],
+        ]);
+
+        $this->assertEquals(0, $request->counter);
+        $this->assertEmpty($request->books);
+    }
+
+    public function testFindRejectsFilterOnNonPublicBranch()
+    {
+        $title = $this->createExtraBook();
+
+        $this->setBranchPublic(false);
+
+        try {
+            $this->client->request('GET', '/api/public/book/find', [
+                'options' => json_encode([
+                    'term' => $title,
+                    'filter' => [
+                        ['field' => 'branch', 'operator' => 'eq', 'value' => $this->branch],
+                    ],
+                ]),
+            ]);
+
+            $this->assertNotEquals(200, $this->client->getResponse()->getStatusCode());
+            $this->assertStringContainsString('No valid branch chosen!', $this->client->getResponse()->getContent());
+        } finally {
+            $this->setBranchPublic(true);
+        }
+    }
+
+    public function testFindHidesBooksOfNonPublicBranchWithoutBranchFilter()
+    {
+        $title = $this->createExtraBook();
+
+        $this->setBranchPublic(false);
+
+        try {
+            $this->assertEquals(0, $this->findPublic($title)->counter);
+        } finally {
+            $this->setBranchPublic(true);
+        }
+    }
+
+    private function findPublic(string $term, array $filter = []): object
+    {
+        return $this->request('/api/public/book/find', 'GET', [
+            'options' => json_encode(['term' => $term, 'filter' => $filter]),
+        ]);
+    }
+
+    private function createExtraBook(): string
+    {
+        $title = 'find-'.uniqid();
+
+        $request = $this->request('/api/book/new', 'POST', [], [
+            'title' => $title,
+            'author' => 'surname,firstname',
+            'genre' => null,
+            'price' => '1.00',
+            'sold' => false,
+            'removed' => false,
+            'releaseYear' => 2019,
+            'added' => 859,
+            'cond' => null,
+            'tags' => null,
+            'subtitle' => 'Subtitle',
+            'format' => $this->formatId,
+        ]);
+
+        $this->assertIsString($request->id);
+        $this->extraBooks[] = $request->id;
+
+        return $title;
+    }
+
+    private function setBranchPublic(bool $public): void
+    {
+        $branch = $this->request('/api/branch/'.$this->branch, 'GET');
+
+        $this->request('/api/branch/'.$this->branch, 'PUT', [], [
+            'name' => $branch->name,
+            'steps' => $branch->steps,
+            'currency' => $branch->currency,
+            'ordering' => $branch->ordering,
+            'public' => $public,
+            'pricelist' => $branch->pricelist,
+            'content' => $branch->content,
+        ]);
     }
 }

@@ -57,13 +57,23 @@ class BookRepository extends ServiceEntityRepository
 
             if ($branch) {
                 $branchObj = $this->getEntityManager()->getRepository(Branch::class)->find($branch);
-                if (!$branchObj->getPublic()) {
+                if (null === $branchObj || !$branchObj->getPublic()) {
                     throw new \Exception('No valid branch chosen!');
                 }
             }
 
+            $publicBranches = $this->getEntityManager()->getRepository(Branch::class)->findBy(['public' => true]);
+            if (empty($publicBranches)) {
+                return ['books' => [], 'counter' => 0];
+            }
+
             $fields = ['branch', 'added', 'genre'];
             $this->find->setForcedFilters([
+                [
+                    'field' => 'branch',
+                    'operator' => 'in',
+                    'value' => $publicBranches,
+                ],
                 [
                     'field' => 'sold',
                     'operator' => 'eq',
@@ -111,7 +121,7 @@ class BookRepository extends ServiceEntityRepository
                 'shortDescription' => $book->getShortDescription(),
                 'authorFirstname' => $book->getAuthor()->getFirstname(),
                 'authorSurname' => $book->getAuthor()->getSurname(),
-                'genre' => $book->getGenre()->getName(),
+                'genre' => $book->getGenre() ? $book->getGenre()->getName() : null,
                 'price' => $book->getPrice(),
                 'releaseYear' => $book->getReleaseYear(),
                 'branchName' => $book->getBranch()->getName(),
