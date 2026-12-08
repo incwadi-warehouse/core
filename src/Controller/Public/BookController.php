@@ -3,7 +3,6 @@
 namespace App\Controller\Public;
 
 use App\Entity\Book;
-use App\Entity\Branch;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,73 +27,5 @@ class BookController extends AbstractController
                     true
                 )
         );
-    }
-
-    #[Route(path: '/{id}', methods: ['GET'])]
-    public function show(Book $book): JsonResponse
-    {
-        if ($book->getSold() || $book->getRemoved() || $book->getReserved()) {
-            throw $this->createNotFoundException();
-        }
-
-        return $this->json([
-            'id' => $book->getId(),
-            'currency' => $book->getBranch()->getCurrency(),
-            'title' => $book->getTitle(),
-            'shortDescription' => $book->getShortDescription(),
-            'authorFirstname' => $book->getAuthor()->getFirstname(),
-            'authorSurname' => $book->getAuthor()->getSurname(),
-            'genre' => $book->getGenre() !== null ? $book->getGenre()->getName() : null,
-            'price' => $book->getPrice(),
-            'releaseYear' => $book->getReleaseYear(),
-            'branchName' => $book->getBranch()->getName(),
-            'branchOrdering' => $book->getBranch()->getOrdering(),
-            'branchCart' => $book->getBranch()->getCart(),
-            'cond' => $book->getCond(),
-            'format_name' => $book->getFormat() !== null ? $book->getFormat()->getName() : null,
-            'subtitle' => $book->getSubtitle()
-        ]);
-    }
-
-    #[Route(path: '/recommendation/{branch}', methods: ['GET'])]
-    public function recommendation(Branch $branch, ManagerRegistry $manager): JsonResponse
-    {
-        if (!$branch->getPublic()) {
-            return $this->json(['books' => [], 'counter' => 0]);
-        }
-
-        $books = $manager
-            ->getRepository(Book::class)
-            ->findBy([
-                'branch' => $branch,
-                'sold' => false,
-                'removed' => false,
-                'reserved' => false,
-                'recommendation' => true,
-            ]);
-
-        $processed = [];
-        foreach ($books as $book) {
-            $processed[] = [
-                'id' => $book->getId(),
-                'currency' => $book->getBranch()->getCurrency(),
-                'title' => $book->getTitle(),
-                'shortDescription' => $book->getShortDescription(),
-                'authorFirstname' => $book->getAuthor()->getFirstname(),
-                'authorSurname' => $book->getAuthor()->getSurname(),
-                'genre' => $book->getGenre()->getName(),
-                'price' => $book->getPrice(),
-                'releaseYear' => $book->getReleaseYear(),
-                'format_name' => $book->getFormat() !== null ? $book->getFormat()->getName() : null,
-                'branchName' => $book->getBranch()->getName(),
-                'branchOrdering' => $book->getBranch()->getOrdering(),
-                'cond' => $book->getCond(),
-            ];
-        }
-
-        return $this->json([
-            'books' => $processed,
-            'counter' => count($processed),
-        ]);
     }
 }
