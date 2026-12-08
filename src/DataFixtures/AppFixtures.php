@@ -6,7 +6,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use App\Entity\Author;
 use App\Entity\Book;
 use App\Entity\Branch;
-use App\Entity\Condition;
 use App\Entity\Format;
 use App\Entity\Genre;
 use App\Entity\User;
@@ -76,12 +75,6 @@ class AppFixtures extends Fixture
             $book->setReleaseYear(2020);
             $manager->persist($book);
         }
-
-        $condition = new Condition();
-        $condition->setName('Condition 1');
-        $condition->setBranch($branch);
-
-        $manager->persist($condition);
 
         $format = new Format();
         $format->setName('Format 1');

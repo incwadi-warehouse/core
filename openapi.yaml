@@ -27,8 +27,6 @@ tags:
       description: Book
     - name: branch
       description: Branch
-    - name: condition
-      description: Condition
     - name: genre
       description: Genre
     - name: reservation
@@ -1289,155 +1287,6 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
 
-    # condition
-    /condition/:
-        get:
-            tags:
-                - condition
-            description: List all conditions for a branch
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                type: array
-                                items:
-                                    $ref: "#/components/schemas/ConditionResponse"
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-
-    /condition/new:
-        post:
-            tags:
-                - condition
-            description: Create a new condition
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: "#/components/schemas/ConditionRequest"
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ConditionResponse"
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-
-    /condition/{id}:
-        get:
-            tags:
-                - condition
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  description: Id of the condition
-                  schema:
-                    type: integer
-            description: Shows a condition
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ConditionResponse"
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-                "404":
-                    description: Not Found
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-        put:
-            tags:
-                - condition
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  description: Id of the condition
-                  schema:
-                    type: integer
-            description: Edit a condition
-            requestBody:
-                required: true
-                content:
-                    application/json:
-                        schema:
-                            $ref: "#/components/schemas/ConditionRequest"
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ConditionResponse"
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-                "404":
-                    description: Not Found
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-        delete:
-            tags:
-                - condition
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  description: Id of the condition
-                  schema:
-                    type: integer
-            description: Delete a condition
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                type: object
-                                required:
-                                    - msg
-                                properties:
-                                    msg:
-                                        type: string
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-                "404":
-                    description: Not Found
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-
     # genre
     /genre/:
         get:
@@ -2304,6 +2153,7 @@ components:
                                 type: string
                             cond:
                                 type: string
+                                nullable: true
                             cover_s:
                                 type: string
                             cover_m:
@@ -2369,6 +2219,7 @@ components:
                                 type: string
                             cond:
                                 type: string
+                                nullable: true
                             cover_s:
                                 type: string
                             cover_m:
@@ -2531,7 +2382,8 @@ components:
                 releaseYear:
                     type: number
                 cond:
-                    type: object
+                    type: string
+                    nullable: true
                 tags:
                     type: object
                 recommendation:
@@ -2595,7 +2447,8 @@ components:
                 releaseYear:
                     type: number
                 cond:
-                    type: object
+                    type: string
+                    nullable: true
                 tags:
                     type: object
                 reservation:
@@ -2667,28 +2520,6 @@ components:
                   type: string
                 cart:
                   type: boolean
-
-        ConditionRequest:
-            type: object
-            required:
-                - name
-            properties:
-                name:
-                    type: string
-
-        ConditionResponse:
-            type: object
-            required:
-                - id
-                - name
-                - branch
-            properties:
-                id:
-                    type: integer
-                name:
-                    type: string
-                branch:
-                    type: object
 
         GenreRequest:
             type: object

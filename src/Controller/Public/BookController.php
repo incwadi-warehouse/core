@@ -53,7 +53,7 @@ class BookController extends AbstractController
             'branchName' => $book->getBranch()->getName(),
             'branchOrdering' => $book->getBranch()->getOrdering(),
             'branchCart' => $book->getBranch()->getCart(),
-            'cond' => $book->getCond() !== null ? $book->getCond()->getName() : null,
+            'cond' => $book->getCond(),
             'format_name' => $book->getFormat() !== null ? $book->getFormat()->getName() : null,
             'subtitle' => $book->getSubtitle()
         ]);
@@ -92,7 +92,7 @@ class BookController extends AbstractController
                     'format_name' => $book->getFormat() !== null ? $book->getFormat()->getName() : null,
                     'branchName' => $book->getBranch()->getName(),
                     'branchOrdering' => $book->getBranch()->getOrdering(),
-                    'cond' => null !== $book->getCond() ? $book->getCond()->getName() : null,
+                    'cond' => $book->getCond(),
                 ],
                 $cover->show($book)
             );
