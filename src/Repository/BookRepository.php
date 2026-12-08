@@ -4,7 +4,6 @@ namespace App\Repository;
 
 use App\Entity\Book;
 use App\Entity\Branch;
-use App\Service\Cover\RemoveCover;
 use App\Service\Search\Find;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -22,7 +21,7 @@ class BookRepository extends ServiceEntityRepository
      */
     public final const KEEP_REMOVED_DAYS = 28;
 
-    public function __construct(ManagerRegistry $registry, private readonly RemoveCover $cover, private readonly Find $find)
+    public function __construct(ManagerRegistry $registry, private readonly Find $find)
     {
         parent::__construct($registry, Book::class);
     }
@@ -209,7 +208,6 @@ class BookRepository extends ServiceEntityRepository
 
     private function deleteBook(Book $book): void
     {
-        $this->cover->remove($book);
         $this->getEntityManager()->remove($book);
     }
 

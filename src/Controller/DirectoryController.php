@@ -8,8 +8,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use App\Service\Directory\Directory;
-use App\Service\Cover\UploadCover;
-use App\Entity\Book;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Filesystem\Path;
 use Baldeweg\Bundle\ApiBundle\Response;
@@ -26,27 +24,6 @@ class DirectoryController extends AbstractApiController
         $elements = $directory->list($request->query->get('dir'));
 
         return $this->json($elements);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER')")
-     */
-    #[Route(path: '/cover/{book}', methods: ['POST'])]
-    public function cover(Request $request, Book $book, UploadCover $cover) : JsonResponse
-    {
-        $content = json_decode($request->getContent());
-        $absolutePath = Path::makeAbsolute($content->url, __DIR__ . '/../../data/directory/'.$this->getUser()->getBranch()->getId().'/');
-
-        if (!preg_match('#^'. Path::canonicalize(__DIR__ . '/../../data/directory/'.$this->getUser()->getBranch()->getId().'/').'#', $absolutePath)) {
-            throw $this->createNotFoundException();
-        }
-
-        $file = new File(__DIR__ . '/../../data/directory/'.$this->getUser()->getBranch()->getId().'/'. $content->url);
-        $file->openFile();
-
-        $cover->upload($book, $file);
-
-        return $this->json($book);
     }
 
     /**
