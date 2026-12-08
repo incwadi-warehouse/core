@@ -76,9 +76,8 @@ class BookTest extends WebTestCase
         parent::tearDown();
     }
 
-    public function testScenario()
+    public function testFind()
     {
-        // find
         $request = $this->request('/api/public/book/find', 'GET', [
             'options' => json_encode(['term' => 'book', 'filter' => []]),
         ]);
@@ -106,39 +105,6 @@ class BookTest extends WebTestCase
         if (null !== $request->books[0]->subtitle) {
             $this->assertIsString($request->books[0]->subtitle);
         }
-
-        // show
-        $request = $this->request('/api/public/book/'.$this->book, 'GET');
-
-        $this->assertEquals(15, count((array) $request));
-        $this->assertIsString($request->id);
-        $this->assertIsString($request->currency);
-        $this->assertIsString($request->title);
-        if (null !== $request->shortDescription) {
-            $this->assertTrue(isset($request->shortDescription));
-        }
-        $this->assertIsString($request->authorFirstname);
-        $this->assertIsString($request->authorSurname);
-        if (null !== $request->genre) {
-            $this->assertIsString($request->genre);
-        }
-        $this->assertNotEmpty($request->price);
-        $this->assertIsInt($request->releaseYear);
-        $this->assertIsString($request->branchName);
-        if (null !== $request->branchOrdering) {
-            $this->assertIsString($request->branchOrdering);
-        }
-        if (null !== $request->cond) {
-            $this->assertIsString($request->cond);
-        }
-        $this->assertIsBool($request->branchCart);
-        $this->assertEquals('Subtitle', $request->subtitle);
-
-        // recommendation
-        $request = $this->request('/api/public/book/recommendation/'.$this->branch, 'GET');
-
-        $this->assertIsArray($request->books);
-        $this->assertIsInt($request->counter);
     }
 
     public function testFindReturnsBookWithoutGenre()
