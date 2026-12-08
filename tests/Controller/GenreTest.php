@@ -2,11 +2,13 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\FormatTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class GenreTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
+    use FormatTestTrait;
 
     public function testScenario()
     {
@@ -59,14 +61,7 @@ class GenreTest extends WebTestCase
 
         $genreId = $request->id;
 
-        // new format
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $formatId = $request->id;
+        $formatId = $this->createFormat('name');
 
         // new book
         $request = $this->request('/api/book/new', 'POST', [], [
@@ -92,9 +87,6 @@ class GenreTest extends WebTestCase
         // delete genre
         $this->request('/api/genre/'.$genreId, 'DELETE');
 
-        // delete format
-        $request = $this->request('/api/format/' . $formatId, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
+        $this->deleteFormat($formatId);
     }
 }

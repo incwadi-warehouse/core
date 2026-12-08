@@ -2,11 +2,13 @@
 
 namespace App\Tests\Controller\Public;
 
+use App\Tests\Support\FormatTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class BookTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
+    use FormatTestTrait;
 
     private int $branch;
 
@@ -23,13 +25,7 @@ class BookTest extends WebTestCase
 
         $this->branch = $request->branch->id;
 
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $this->formatId = $request->id;
+        $this->formatId = $this->createFormat('name');
 
         // new book
         $date = new \DateTime();
@@ -61,9 +57,7 @@ class BookTest extends WebTestCase
         $this->assertEquals('The book was successfully deleted.', $request->msg);
 
         // delete format
-        $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
+        $this->deleteFormat($this->formatId);
 
         parent::tearDown();
     }

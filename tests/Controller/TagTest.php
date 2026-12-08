@@ -2,11 +2,13 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\FormatTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class TagTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
+    use FormatTestTrait;
 
     protected int $genreId;
 
@@ -38,13 +40,7 @@ class TagTest extends WebTestCase
 
         $this->conditionId = $request->id;
 
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $this->formatId = $request->id;
+        $this->formatId = $this->createFormat('name');
 
         $time = new \DateTime();
         $request = $this->request('/api/book/new', 'POST', [], [
@@ -75,9 +71,7 @@ class TagTest extends WebTestCase
 
         $this->assertEquals('The condition was successfully deleted.', $request->msg);
 
-        $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
+        $this->deleteFormat($this->formatId);
 
         parent::tearDown();
     }
