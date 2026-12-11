@@ -10,8 +10,6 @@ class BookTest extends WebTestCase
 
     protected int $genreId;
 
-    protected int $conditionId;
-
     protected int $formatId;
 
     private array $tags = [];
@@ -29,16 +27,6 @@ class BookTest extends WebTestCase
         $this->assertEquals('name', $request->name);
 
         $this->genreId = $request->id;
-
-        $request = $this->request('/api/condition/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsInt($request->id);
-        $this->assertEquals('name', $request->name);
-
-        $this->conditionId = $request->id;
 
         $request = $this->request('/api/tag/new', 'POST', [], [
             'name' => 'tag1',
@@ -65,10 +53,6 @@ class BookTest extends WebTestCase
 
         $this->assertEquals('The genre was deleted successfully.', $request->msg);
 
-        $request = $this->request('/api/condition/'.$this->conditionId, 'DELETE');
-
-        $this->assertEquals('The condition was successfully deleted.', $request->msg);
-
         foreach ($this->tags as $tag) {
             $request = $this->request('/api/tag/'.$tag, 'DELETE');
 
@@ -94,7 +78,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => $this->conditionId,
             'tags' => $this->tags,
             'subtitle' => 'Subtitle',
             'format' => $this->formatId,
@@ -123,7 +106,6 @@ class BookTest extends WebTestCase
         $this->assertFalse($request->reserved);
         $this->assertNull($request->reservedAt);
         $this->assertEquals(2019, $request->releaseYear);
-        $this->assertIsInt($request->condition->id);
         $this->assertEquals(2, count($request->tags));
         $this->assertIsInt($request->tags[0]->id);
         $this->assertIsString($request->tags[0]->name);
@@ -141,7 +123,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'cond' => $this->conditionId,
             'tags' => $this->tags,
             'subtitle' => 'Subtitle 2',
             'format' => $this->formatId
@@ -170,7 +151,6 @@ class BookTest extends WebTestCase
         $this->assertFalse($request->reserved);
         $this->assertNull($request->reservedAt);
         $this->assertEquals(2019, $request->releaseYear);
-        $this->assertIsInt($request->condition->id);
         $this->assertEquals(2, count($request->tags));
         $this->assertIsInt($request->tags[0]->id);
         $this->assertIsString($request->tags[0]->name);
@@ -223,7 +203,6 @@ class BookTest extends WebTestCase
         $this->assertFalse($request->reserved);
         $this->assertNull($request->reservedAt);
         $this->assertEquals(2019, $request->releaseYear);
-        $this->assertIsInt($request->condition->id);
         $this->assertEquals(2, count($request->tags));
         $this->assertIsInt($request->tags[0]->id);
         $this->assertIsString($request->tags[0]->name);
@@ -265,9 +244,6 @@ class BookTest extends WebTestCase
             $this->assertIsInt($request->books[0]->reservedAt);
         }
         $this->assertIsInt($request->books[0]->releaseYear);
-        if (null !== $request->books[0]->condition) {
-            $this->assertIsInt($request->books[0]->condition->id);
-        }
         if (count($request->books[0]->tags) >= 1) {
             $this->assertIsInt($request->books[0]->tags[0]->id);
             $this->assertIsString($request->books[0]->tags[0]->name);
@@ -290,7 +266,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'cond' => $this->conditionId,
             'format' => $this->formatId
         ]);
 
@@ -307,7 +282,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'cond' => $this->conditionId,
             'format' => $this->formatId
         ], 409);
 

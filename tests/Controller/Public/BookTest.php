@@ -44,7 +44,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => null,
             'tags' => null,
             'subtitle' => 'Subtitle',
             'format' => $this->formatId
@@ -100,9 +99,6 @@ class BookTest extends WebTestCase
         if (null !== $request->books[0]->branchOrdering) {
             $this->assertIsString($request->books[0]->branchOrdering);
         }
-        if (null !== $request->books[0]->cond) {
-            $this->assertIsString($request->books[0]->cond);
-        }
         if (null !== $request->books[0]->subtitle) {
             $this->assertIsString($request->books[0]->subtitle);
         }
@@ -127,9 +123,6 @@ class BookTest extends WebTestCase
         $this->assertIsString($request->branchName);
         if (null !== $request->branchOrdering) {
             $this->assertIsString($request->branchOrdering);
-        }
-        if (null !== $request->cond) {
-            $this->assertIsString($request->cond);
         }
         $this->assertIsBool($request->branchCart);
         $this->assertEquals('Subtitle', $request->subtitle);

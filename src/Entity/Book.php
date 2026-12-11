@@ -76,8 +76,7 @@ class Book implements \JsonSerializable
     #[ORM\Column(type: Types::INTEGER)]
     private int $releaseYear;
 
-    #[ORM\ManyToOne(targetEntity: Condition::class)]
-    private ?Condition $cond = null;
+    private ?string $cond = null;
 
     /**
      * @var Collection<Tag>
@@ -305,6 +304,11 @@ class Book implements \JsonSerializable
         return $this;
     }
 
+    public function getCond(): ?string
+    {
+        return null;
+    }
+
     public function getReleaseYear(): int
     {
         return $this->releaseYear;
@@ -313,18 +317,6 @@ class Book implements \JsonSerializable
     public function setReleaseYear(int $releaseYear): self
     {
         $this->releaseYear = $releaseYear;
-
-        return $this;
-    }
-
-    public function getCond(): ?Condition
-    {
-        return $this->cond;
-    }
-
-    public function setCond(?Condition $cond): self
-    {
-        $this->cond = $cond;
 
         return $this;
     }

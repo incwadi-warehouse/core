@@ -126,7 +126,7 @@ class BookRepository extends ServiceEntityRepository
                 'releaseYear' => $book->getReleaseYear(),
                 'branchName' => $book->getBranch()->getName(),
                 'branchOrdering' => $book->getBranch()->getOrdering(),
-                'cond' => $book->getCond() ? $book->getCond()->getName() : null,
+                'cond' => $book->getCond(),
                 'format_name' => $book->getFormat() ? $book->getFormat()->getName() : null,
                 'subtitle' => $book->getSubtitle()
             ];
