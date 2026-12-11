@@ -2,11 +2,13 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\FormatTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class BookTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
+    use FormatTestTrait;
 
     protected int $genreId;
 
@@ -50,13 +52,7 @@ class BookTest extends WebTestCase
         ]);
         $this->tags[] = $request->id;
 
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $this->formatId = $request->id;
+        $this->formatId = $this->createFormat('name');
     }
 
     public function tearDown(): void
@@ -75,9 +71,7 @@ class BookTest extends WebTestCase
             $this->assertEquals('The tag was deleted successfully.', $request->msg);
         }
 
-        $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
+        $this->deleteFormat($this->formatId);
 
         parent::tearDown();
     }
