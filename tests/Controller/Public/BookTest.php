@@ -2,6 +2,8 @@
 
 namespace App\Tests\Controller\Public;
 
+use App\Entity\Branch;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class BookTest extends WebTestCase
@@ -247,16 +249,9 @@ class BookTest extends WebTestCase
 
     private function setBranchPublic(bool $public): void
     {
-        $branch = $this->request('/api/branch/'.$this->branch, 'GET');
-
-        $this->request('/api/branch/'.$this->branch, 'PUT', [], [
-            'name' => $branch->name,
-            'steps' => $branch->steps,
-            'currency' => $branch->currency,
-            'ordering' => $branch->ordering,
-            'public' => $public,
-            'pricelist' => $branch->pricelist,
-            'content' => $branch->content,
-        ]);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $branch = $em->getRepository(Branch::class)->find($this->branch);
+        $branch->setPublic($public);
+        $em->flush();
     }
 }
