@@ -8,8 +8,6 @@ class TagTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
 
-    protected int $genreId;
-
     protected int $conditionId;
     protected int $formatId;
     private string $bookId;
@@ -17,16 +15,6 @@ class TagTest extends WebTestCase
     public function setUp(): void
     {
         $this->buildClient();
-
-        $request = $this->request('/api/genre/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsInt($request->id);
-        $this->assertEquals('name', $request->name);
-
-        $this->genreId = $request->id;
 
         $request = $this->request('/api/condition/new', 'POST', [], [
             'name' => 'name',
@@ -50,7 +38,6 @@ class TagTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title'.$time->getTimestamp(),
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
@@ -66,10 +53,6 @@ class TagTest extends WebTestCase
     public function tearDown(): void
     {
         $this->request('/api/book/'.$this->bookId, 'DELETE');
-
-        $request = $this->request('/api/genre/'.$this->genreId, 'DELETE');
-
-        $this->assertEquals('The genre was deleted successfully.', $request->msg);
 
         $request = $this->request('/api/condition/'.$this->conditionId, 'DELETE');
 
@@ -125,7 +108,6 @@ class TagTest extends WebTestCase
         $book = $this->request('/api/book/'.$this->bookId, 'PUT', [], [
             'title' => 'title'.$time->getTimestamp(),
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
