@@ -3,18 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\Book;
-use App\Entity\Inventory;
-use App\Form\BookCoverType;
 use App\Form\BookType;
 use App\Service\Cover\RemoveCover;
-use App\Service\Cover\ShowCover;
-use App\Service\Cover\UploadCover;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
-use Symfony\Component\Finder\Finder;
 use Doctrine\Persistence\ManagerRegistry;
 
 #[Route(path: '/api/book')]
@@ -36,102 +31,6 @@ class BookController extends AbstractController
                     )
                 )
         );
-    }
-
-    /**
-     * @Security("is_granted('ROLE_ADMIN')")
-     */
-    #[Route(path: '/clean', methods: ['DELETE'])]
-    public function clean(ManagerRegistry $manager): JsonResponse
-    {
-        $em = $manager->getManager();
-        $em->getRepository(Book::class)->deleteBooksByBranch(
-            $this->getUser()->getBranch()
-        );
-        $em->flush();
-
-        return $this->json(['msg' => 'Cleaned up successfully!']);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER')")
-     */
-    #[Route(path: '/stats', methods: ['GET'])]
-    public function stats(ManagerRegistry $manager): JsonResponse
-    {
-        $em = $manager->getManager();
-        $repo = $em->getRepository(Book::class);
-        $branch = $this->getUser()->getBranch();
-
-        $all = count($repo->findByBranch($branch));
-        $available = count($repo->findBy([
-            'branch' => $branch,
-            'sold' => false,
-            'removed' => false,
-            'reserved' => false,
-        ]));
-        $reserved = count($repo->findBy([
-            'branch' => $branch,
-            'reserved' => true,
-        ]));
-        $sold = count($repo->findBy(
-            [
-                'branch' => $branch,
-                'sold' => true,
-            ]
-        ));
-        $removed = count($repo->findBy([
-            'branch' => $branch,
-            'removed' => true,
-        ]));
-
-        $finder = new Finder();
-        $finder->files()->in(__DIR__ . '/../../data/');
-        $size = 0;
-        foreach ($finder as $file) {
-            $size += $file->getSize();
-        }
-
-        return $this->json([
-            'all' => $all,
-            'available' => $available,
-            'reserved' => $reserved,
-            'sold' => $sold,
-            'removed' => $removed,
-            'storage' => $size / 1000000
-        ]);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and book.getBranch() === user.getBranch()")
-     */
-    #[Route(path: '/inventory/found/{book}', methods: ['PUT'])]
-    public function inventoryFound(Book $book, ManagerRegistry $manager): JsonResponse
-    {
-        $inventory = $manager->getRepository(Inventory::class)->findActive($this->getUser()->getBranch());
-        $inventory->setFound($book->getInventory() ? $inventory->getFound() - 1 : $inventory->getFound() + 1);
-
-        $book->setInventory($book->getInventory() ? null : true);
-
-        $manager->getManager()->flush();
-
-        return $this->json($book);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and book.getBranch() === user.getBranch()")
-     */
-    #[Route(path: '/inventory/notfound/{book}', methods: ['PUT'])]
-    public function inventoryNotFound(Book $book, ManagerRegistry $manager): JsonResponse
-    {
-        $inventory = $manager->getRepository(Inventory::class)->findActive($this->getUser()->getBranch());
-        $inventory->setNotFound(false === $book->getInventory() ? $inventory->getNotFound() - 1 : $inventory->getNotFound() + 1);
-
-        $book->setInventory(false === $book->getInventory() ? null : false);
-
-        $manager->getManager()->flush();
-
-        return $this->json($book);
     }
 
     /**
@@ -246,45 +145,6 @@ class BookController extends AbstractController
         return $this->json([
             'msg' => 'Please enter a valid book!',
         ]);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
-     */
-    #[Route(path: '/cover/{id}', methods: ['GET'])]
-    public function showCover(Book $book, ShowCover $cover): JsonResponse
-    {
-        return $this->json($cover->show($book));
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
-     */
-    #[Route(path: '/cover/{id}', methods: ['POST'])]
-    public function cover(Request $request, Book $book, UploadCover $cover): JsonResponse
-    {
-        $form = $this->createForm(BookCoverType::class, $book);
-        $form->submit(['cover' => $request->files->get('cover')]);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $file = $form->get('cover')->getData();
-            $cover->upload($book, $file);
-
-            return $this->json($book);
-        }
-
-        throw new \Error('Could not upload image ('.$form->get('cover')->getData()->getErrorMessage().').');
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
-     */
-    #[Route(path: '/cover/{id}', methods: ['DELETE'])]
-    public function deleteCover(Book $book, RemoveCover $cover): JsonResponse
-    {
-        $cover->remove($book);
-
-        return $this->json(['msg' => 'Cover was deleted.']);
     }
 
     /**
