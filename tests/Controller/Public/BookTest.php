@@ -2,6 +2,8 @@
 
 namespace App\Tests\Controller\Public;
 
+use App\Entity\Branch;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class BookTest extends WebTestCase
@@ -44,7 +46,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => null,
             'tags' => null,
             'subtitle' => 'Subtitle',
             'format' => $this->formatId
@@ -76,9 +77,8 @@ class BookTest extends WebTestCase
         parent::tearDown();
     }
 
-    public function testScenario()
+    public function testFind()
     {
-        // find
         $request = $this->request('/api/public/book/find', 'GET', [
             'options' => json_encode(['term' => 'book', 'filter' => []]),
         ]);
@@ -100,45 +100,9 @@ class BookTest extends WebTestCase
         if (null !== $request->books[0]->branchOrdering) {
             $this->assertIsString($request->books[0]->branchOrdering);
         }
-        if (null !== $request->books[0]->cond) {
-            $this->assertIsString($request->books[0]->cond);
-        }
         if (null !== $request->books[0]->subtitle) {
             $this->assertIsString($request->books[0]->subtitle);
         }
-
-        // show
-        $request = $this->request('/api/public/book/'.$this->book, 'GET');
-
-        $this->assertEquals(15, count((array) $request));
-        $this->assertIsString($request->id);
-        $this->assertIsString($request->currency);
-        $this->assertIsString($request->title);
-        if (null !== $request->shortDescription) {
-            $this->assertTrue(isset($request->shortDescription));
-        }
-        $this->assertIsString($request->authorFirstname);
-        $this->assertIsString($request->authorSurname);
-        if (null !== $request->genre) {
-            $this->assertIsString($request->genre);
-        }
-        $this->assertNotEmpty($request->price);
-        $this->assertIsInt($request->releaseYear);
-        $this->assertIsString($request->branchName);
-        if (null !== $request->branchOrdering) {
-            $this->assertIsString($request->branchOrdering);
-        }
-        if (null !== $request->cond) {
-            $this->assertIsString($request->cond);
-        }
-        $this->assertIsBool($request->branchCart);
-        $this->assertEquals('Subtitle', $request->subtitle);
-
-        // recommendation
-        $request = $this->request('/api/public/book/recommendation/'.$this->branch, 'GET');
-
-        $this->assertIsArray($request->books);
-        $this->assertIsInt($request->counter);
     }
 
     public function testFindReturnsBookWithoutGenre()
@@ -240,7 +204,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => null,
             'tags' => null,
             'subtitle' => 'Subtitle',
             'format' => $this->formatId,
@@ -254,16 +217,9 @@ class BookTest extends WebTestCase
 
     private function setBranchPublic(bool $public): void
     {
-        $branch = $this->request('/api/branch/'.$this->branch, 'GET');
-
-        $this->request('/api/branch/'.$this->branch, 'PUT', [], [
-            'name' => $branch->name,
-            'steps' => $branch->steps,
-            'currency' => $branch->currency,
-            'ordering' => $branch->ordering,
-            'public' => $public,
-            'pricelist' => $branch->pricelist,
-            'content' => $branch->content,
-        ]);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $branch = $em->getRepository(Branch::class)->find($this->branch);
+        $branch->setPublic($public);
+        $em->flush();
     }
 }

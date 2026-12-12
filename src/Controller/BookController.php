@@ -4,7 +4,6 @@ namespace App\Controller;
 
 use App\Entity\Book;
 use App\Form\BookType;
-use App\Service\Cover\RemoveCover;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -207,10 +206,8 @@ class BookController extends AbstractController
      * @Security("is_granted('ROLE_ADMIN') and user.getBranch() === book.getBranch()")
      */
     #[Route(path: '/{id}', methods: ['DELETE'])]
-    public function delete(Book $book, RemoveCover $cover, ManagerRegistry $manager): JsonResponse
+    public function delete(Book $book, ManagerRegistry $manager): JsonResponse
     {
-        $cover->remove($book);
-
         $em = $manager->getManager();
         $em->remove($book);
         $em->flush();

@@ -8,47 +8,11 @@ class BookTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
 
-    protected int $genreId;
-
-    protected int $conditionId;
-
     protected int $formatId;
-
-    private array $tags = [];
 
     public function setUp(): void
     {
         $this->buildClient();
-
-        $request = $this->request('/api/genre/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsInt($request->id);
-        $this->assertEquals('name', $request->name);
-
-        $this->genreId = $request->id;
-
-        $request = $this->request('/api/condition/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsInt($request->id);
-        $this->assertEquals('name', $request->name);
-
-        $this->conditionId = $request->id;
-
-        $request = $this->request('/api/tag/new', 'POST', [], [
-            'name' => 'tag1',
-        ]);
-        $this->tags[] = $request->id;
-
-        $request = $this->request('/api/tag/new', 'POST', [], [
-            'name' => 'tag2',
-        ]);
-        $this->tags[] = $request->id;
 
         $request = $this->request('/api/format/new', 'POST', [], [
             'name' => 'name',
@@ -61,20 +25,6 @@ class BookTest extends WebTestCase
 
     public function tearDown(): void
     {
-        $request = $this->request('/api/genre/'.$this->genreId, 'DELETE');
-
-        $this->assertEquals('The genre was deleted successfully.', $request->msg);
-
-        $request = $this->request('/api/condition/'.$this->conditionId, 'DELETE');
-
-        $this->assertEquals('The condition was successfully deleted.', $request->msg);
-
-        foreach ($this->tags as $tag) {
-            $request = $this->request('/api/tag/'.$tag, 'DELETE');
-
-            $this->assertEquals('The tag was deleted successfully.', $request->msg);
-        }
-
         $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
 
         $this->assertEquals('The format was deleted successfully.', $request->msg);
@@ -88,14 +38,12 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => $this->conditionId,
-            'tags' => $this->tags,
+            'tags' => [],
             'subtitle' => 'Subtitle',
             'format' => $this->formatId,
         ]);
@@ -113,8 +61,6 @@ class BookTest extends WebTestCase
         }
         $this->assertEquals('firstname', $request->author->firstname);
         $this->assertEquals('surname', $request->author->surname);
-        $this->assertEquals($this->genreId, $request->genre->id);
-        $this->assertEquals('name', $request->genre->name);
         $this->assertEquals('1.00', $request->price);
         $this->assertFalse($request->sold);
         $this->assertNull($request->soldOn);
@@ -123,10 +69,7 @@ class BookTest extends WebTestCase
         $this->assertFalse($request->reserved);
         $this->assertNull($request->reservedAt);
         $this->assertEquals(2019, $request->releaseYear);
-        $this->assertIsInt($request->condition->id);
-        $this->assertEquals(2, count($request->tags));
-        $this->assertIsInt($request->tags[0]->id);
-        $this->assertIsString($request->tags[0]->name);
+        $this->assertEquals(0, count($request->tags));
         $this->assertEquals('Subtitle', $request->subtitle);
 
         $id = $request->id;
@@ -135,14 +78,12 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/'.$id, 'PUT', [], [
             'title' => 'book',
             'author' => 'surname1,firstname1',
-            'genre' => $this->genreId,
             'price' => '2.00',
             'sold' => false,
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'cond' => $this->conditionId,
-            'tags' => $this->tags,
+            'tags' => [],
             'subtitle' => 'Subtitle 2',
             'format' => $this->formatId
         ]);
@@ -160,8 +101,6 @@ class BookTest extends WebTestCase
         }
         $this->assertEquals('firstname1', $request->author->firstname);
         $this->assertEquals('surname1', $request->author->surname);
-        $this->assertEquals($this->genreId, $request->genre->id);
-        $this->assertEquals('name', $request->genre->name);
         $this->assertEquals('2.00', $request->price);
         $this->assertFalse($request->sold);
         $this->assertNull($request->soldOn);
@@ -170,10 +109,7 @@ class BookTest extends WebTestCase
         $this->assertFalse($request->reserved);
         $this->assertNull($request->reservedAt);
         $this->assertEquals(2019, $request->releaseYear);
-        $this->assertIsInt($request->condition->id);
-        $this->assertEquals(2, count($request->tags));
-        $this->assertIsInt($request->tags[0]->id);
-        $this->assertIsString($request->tags[0]->name);
+        $this->assertEquals(0, count($request->tags));
         $this->assertEquals('Subtitle 2', $request->subtitle);
 
         // sell
@@ -213,8 +149,6 @@ class BookTest extends WebTestCase
         }
         $this->assertEquals('firstname1', $request->author->firstname);
         $this->assertEquals('surname1', $request->author->surname);
-        $this->assertEquals($this->genreId, $request->genre->id);
-        $this->assertEquals('name', $request->genre->name);
         $this->assertEquals('2.00', $request->price);
         $this->assertFalse($request->sold);
         $this->assertNull($request->soldOn);
@@ -223,10 +157,7 @@ class BookTest extends WebTestCase
         $this->assertFalse($request->reserved);
         $this->assertNull($request->reservedAt);
         $this->assertEquals(2019, $request->releaseYear);
-        $this->assertIsInt($request->condition->id);
-        $this->assertEquals(2, count($request->tags));
-        $this->assertIsInt($request->tags[0]->id);
-        $this->assertIsString($request->tags[0]->name);
+        $this->assertEquals(0, count($request->tags));
 
         // find
         $request = $this->request('/api/book/find', 'GET', [
@@ -249,10 +180,6 @@ class BookTest extends WebTestCase
             $this->assertIsString($request->books[0]->author->firstname);
             $this->assertIsString($request->books[0]->author->surname);
         }
-        if ($request->books[0]->genre) {
-            $this->assertIsInt($request->books[0]->genre->id);
-            $this->assertIsString($request->books[0]->genre->name);
-        }
         $this->assertNotEmpty($request->books[0]->price);
         $this->assertIsBool($request->books[0]->sold);
         if (null !== $request->books[0]->soldOn) {
@@ -265,13 +192,7 @@ class BookTest extends WebTestCase
             $this->assertIsInt($request->books[0]->reservedAt);
         }
         $this->assertIsInt($request->books[0]->releaseYear);
-        if (null !== $request->books[0]->condition) {
-            $this->assertIsInt($request->books[0]->condition->id);
-        }
-        if (count($request->books[0]->tags) >= 1) {
-            $this->assertIsInt($request->books[0]->tags[0]->id);
-            $this->assertIsString($request->books[0]->tags[0]->name);
-        }
+        $this->assertEquals(0, count($request->books[0]->tags));
 
         // delete
         $request = $this->request('/api/book/'.$id, 'DELETE');
@@ -284,13 +205,11 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'cond' => $this->conditionId,
             'format' => $this->formatId
         ]);
 
@@ -301,13 +220,11 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'cond' => $this->conditionId,
             'format' => $this->formatId
         ], 409);
 
@@ -342,13 +259,11 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => $title,
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 12345,
-            'cond' => $this->conditionId,
             'format' => $this->formatId,
         ]);
         $id = $request->id;

@@ -4,7 +4,6 @@ namespace App\Repository;
 
 use App\Entity\Book;
 use App\Entity\Branch;
-use App\Service\Cover\RemoveCover;
 use App\Service\Search\Find;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -22,7 +21,7 @@ class BookRepository extends ServiceEntityRepository
      */
     public final const KEEP_REMOVED_DAYS = 28;
 
-    public function __construct(ManagerRegistry $registry, private readonly RemoveCover $cover, private readonly Find $find)
+    public function __construct(ManagerRegistry $registry, private readonly Find $find)
     {
         parent::__construct($registry, Book::class);
     }
@@ -126,7 +125,7 @@ class BookRepository extends ServiceEntityRepository
                 'releaseYear' => $book->getReleaseYear(),
                 'branchName' => $book->getBranch()->getName(),
                 'branchOrdering' => $book->getBranch()->getOrdering(),
-                'cond' => $book->getCond() ? $book->getCond()->getName() : null,
+                'cond' => $book->getCond(),
                 'format_name' => $book->getFormat() ? $book->getFormat()->getName() : null,
                 'subtitle' => $book->getSubtitle()
             ];
@@ -209,47 +208,6 @@ class BookRepository extends ServiceEntityRepository
 
     private function deleteBook(Book $book): void
     {
-        $this->cover->remove($book);
         $this->getEntityManager()->remove($book);
-    }
-
-    public function removeNotFoundBooks(Branch $branch): void
-    {
-        $qb = $this->getEntityManager()->createQueryBuilder();
-
-        $qb->update(Book::class, 'b');
-        $qb->set('b.removed', ':removed');
-        $qb->set('b.removedOn', ':removedOn');
-        $qb->where(
-            $qb->expr()->andX(
-                $qb->expr()->eq('b.inventory', ':inventory'),
-                $qb->expr()->eq('b.branch', ':branch')
-            )
-        );
-
-        $qb->setParameter('removed', true);
-        $qb->setParameter('removedOn', new \DateTime());
-        $qb->setParameter('inventory', false);
-        $qb->setParameter('branch', $branch);
-
-        $query = $qb->getQuery();
-        $query->execute();
-    }
-
-    public function resetInventory(Branch $branch): void
-    {
-        $qb = $this->getEntityManager()->createQueryBuilder();
-
-        $qb->update(Book::class, 'b');
-        $qb->set('b.inventory', ':inventory');
-        $qb->where(
-            $qb->expr()->eq('b.branch', ':branch')
-        );
-
-        $qb->setParameter('inventory', null);
-        $qb->setParameter('branch', $branch);
-
-        $query = $qb->getQuery();
-        $query->execute();
     }
 }
