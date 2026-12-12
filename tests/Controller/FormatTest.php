@@ -50,15 +50,6 @@ class FormatTest extends WebTestCase
 
     public function testDeleteFormatWithReferringBooks()
     {
-        // new genre
-        $request = $this->request('/api/genre/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $genreId = $request->id;
-
         // new format
         $request = $this->request('/api/format/new', 'POST', [], [
             'name' => 'name',
@@ -73,7 +64,6 @@ class FormatTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
-            'genre' => $genreId,
             'price' => '1.00',
             'sold' => false,
             'releaseYear' => 2019,
@@ -89,11 +79,6 @@ class FormatTest extends WebTestCase
         $request = $this->request('/api/book/'.$id, 'DELETE');
 
         $this->assertEquals('The book was successfully deleted.', $request->msg);
-
-        // delete genre
-        $request = $this->request('/api/genre/'.$genreId, 'DELETE');
-
-        $this->assertEquals('The genre was deleted successfully.', $request->msg);
 
         // delete format
         $request = $this->request('/api/format/' . $formatId, 'DELETE');

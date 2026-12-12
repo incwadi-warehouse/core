@@ -8,23 +8,11 @@ class BookTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
 
-    protected int $genreId;
-
     protected int $formatId;
 
     public function setUp(): void
     {
         $this->buildClient();
-
-        $request = $this->request('/api/genre/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsInt($request->id);
-        $this->assertEquals('name', $request->name);
-
-        $this->genreId = $request->id;
 
         $request = $this->request('/api/format/new', 'POST', [], [
             'name' => 'name',
@@ -37,10 +25,6 @@ class BookTest extends WebTestCase
 
     public function tearDown(): void
     {
-        $request = $this->request('/api/genre/'.$this->genreId, 'DELETE');
-
-        $this->assertEquals('The genre was deleted successfully.', $request->msg);
-
         $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
 
         $this->assertEquals('The format was deleted successfully.', $request->msg);
@@ -54,7 +38,6 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
@@ -78,8 +61,6 @@ class BookTest extends WebTestCase
         }
         $this->assertEquals('firstname', $request->author->firstname);
         $this->assertEquals('surname', $request->author->surname);
-        $this->assertEquals($this->genreId, $request->genre->id);
-        $this->assertEquals('name', $request->genre->name);
         $this->assertEquals('1.00', $request->price);
         $this->assertFalse($request->sold);
         $this->assertNull($request->soldOn);
@@ -97,7 +78,6 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/'.$id, 'PUT', [], [
             'title' => 'book',
             'author' => 'surname1,firstname1',
-            'genre' => $this->genreId,
             'price' => '2.00',
             'sold' => false,
             'removed' => false,
@@ -121,8 +101,6 @@ class BookTest extends WebTestCase
         }
         $this->assertEquals('firstname1', $request->author->firstname);
         $this->assertEquals('surname1', $request->author->surname);
-        $this->assertEquals($this->genreId, $request->genre->id);
-        $this->assertEquals('name', $request->genre->name);
         $this->assertEquals('2.00', $request->price);
         $this->assertFalse($request->sold);
         $this->assertNull($request->soldOn);
@@ -171,8 +149,6 @@ class BookTest extends WebTestCase
         }
         $this->assertEquals('firstname1', $request->author->firstname);
         $this->assertEquals('surname1', $request->author->surname);
-        $this->assertEquals($this->genreId, $request->genre->id);
-        $this->assertEquals('name', $request->genre->name);
         $this->assertEquals('2.00', $request->price);
         $this->assertFalse($request->sold);
         $this->assertNull($request->soldOn);
@@ -204,10 +180,6 @@ class BookTest extends WebTestCase
             $this->assertIsString($request->books[0]->author->firstname);
             $this->assertIsString($request->books[0]->author->surname);
         }
-        if ($request->books[0]->genre) {
-            $this->assertIsInt($request->books[0]->genre->id);
-            $this->assertIsString($request->books[0]->genre->name);
-        }
         $this->assertNotEmpty($request->books[0]->price);
         $this->assertIsBool($request->books[0]->sold);
         if (null !== $request->books[0]->soldOn) {
@@ -233,7 +205,6 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
@@ -249,7 +220,6 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
@@ -289,7 +259,6 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/new', 'POST', [], [
             'title' => $title,
             'author' => 'surname,firstname',
-            'genre' => $this->genreId,
             'price' => '1.00',
             'sold' => false,
             'removed' => false,
