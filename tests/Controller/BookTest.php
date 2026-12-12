@@ -322,7 +322,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 12345,
-            'cond' => $this->conditionId,
             'format' => $this->formatId,
         ]);
         $id = $request->id;
