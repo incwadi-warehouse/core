@@ -3,11 +3,9 @@
 namespace App\Entity;
 
 use Doctrine\DBAL\Types\Types;
-use App\Repository\InventoryRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\ORM\Mapping\Entity;
 
-#[Entity(repositoryClass: InventoryRepository::class)]
+#[ORM\Entity]
 class Inventory implements \JsonSerializable
 {
     #[ORM\Id]
