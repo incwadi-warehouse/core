@@ -12,7 +12,6 @@ class TagTest extends WebTestCase
 
     protected int $genreId;
 
-    protected int $conditionId;
     protected int $formatId;
     private string $bookId;
 
@@ -30,16 +29,6 @@ class TagTest extends WebTestCase
 
         $this->genreId = $request->id;
 
-        $request = $this->request('/api/condition/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsInt($request->id);
-        $this->assertEquals('name', $request->name);
-
-        $this->conditionId = $request->id;
-
         $this->formatId = $this->createFormat('name');
 
         $time = new \DateTime();
@@ -52,7 +41,6 @@ class TagTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => $this->conditionId,
             'format' => $this->formatId
         ]);
 
@@ -66,10 +54,6 @@ class TagTest extends WebTestCase
         $request = $this->request('/api/genre/'.$this->genreId, 'DELETE');
 
         $this->assertEquals('The genre was deleted successfully.', $request->msg);
-
-        $request = $this->request('/api/condition/'.$this->conditionId, 'DELETE');
-
-        $this->assertEquals('The condition was successfully deleted.', $request->msg);
 
         $this->deleteFormat($this->formatId);
 
@@ -125,7 +109,6 @@ class TagTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => $this->conditionId,
             'tags' => [$id],
             'format' => $this->formatId
         ]);

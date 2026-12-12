@@ -29,7 +29,6 @@ class BookType extends AbstractType
             ->add('removed')
             ->add('reserved')
             ->add('releaseYear')
-            ->add('cond')
             ->add('tags')
             ->add('recommendation')
             ->add('format')
