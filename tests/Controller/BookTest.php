@@ -8,27 +8,13 @@ class BookTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
 
-    protected int $formatId;
-
     public function setUp(): void
     {
         $this->buildClient();
-
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $this->formatId = $request->id;
     }
 
     public function tearDown(): void
     {
-        $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
-
         parent::tearDown();
     }
 
@@ -45,7 +31,6 @@ class BookTest extends WebTestCase
             'added' => 859,
             'tags' => [],
             'subtitle' => 'Subtitle',
-            'format' => $this->formatId,
         ]);
 
         $this->assertTrue(isset($request->id));
@@ -85,7 +70,6 @@ class BookTest extends WebTestCase
             'added' => 4758,
             'tags' => [],
             'subtitle' => 'Subtitle 2',
-            'format' => $this->formatId
         ]);
 
         $this->assertTrue(isset($request->id));
@@ -210,7 +194,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'format' => $this->formatId
         ]);
 
         $id = $request->id;
@@ -225,7 +208,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 4758,
-            'format' => $this->formatId
         ], 409);
 
         $this->assertEquals('Book not saved, because it exists already!', $request->msg);
@@ -264,7 +246,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 12345,
-            'format' => $this->formatId,
         ]);
         $id = $request->id;
 
