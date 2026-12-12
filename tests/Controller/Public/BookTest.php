@@ -2,6 +2,8 @@
 
 namespace App\Tests\Controller\Public;
 
+use App\Entity\Branch;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class BookTest extends WebTestCase
@@ -44,7 +46,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => null,
             'tags' => null,
             'subtitle' => 'Subtitle',
             'format' => $this->formatId
@@ -100,9 +101,6 @@ class BookTest extends WebTestCase
         if (null !== $request->books[0]->branchOrdering) {
             $this->assertIsString($request->books[0]->branchOrdering);
         }
-        if (null !== $request->books[0]->cond) {
-            $this->assertIsString($request->books[0]->cond);
-        }
         if (null !== $request->books[0]->subtitle) {
             $this->assertIsString($request->books[0]->subtitle);
         }
@@ -127,9 +125,6 @@ class BookTest extends WebTestCase
         $this->assertIsString($request->branchName);
         if (null !== $request->branchOrdering) {
             $this->assertIsString($request->branchOrdering);
-        }
-        if (null !== $request->cond) {
-            $this->assertIsString($request->cond);
         }
         $this->assertIsBool($request->branchCart);
         $this->assertEquals('Subtitle', $request->subtitle);
@@ -240,7 +235,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => null,
             'tags' => null,
             'subtitle' => 'Subtitle',
             'format' => $this->formatId,
@@ -254,16 +248,9 @@ class BookTest extends WebTestCase
 
     private function setBranchPublic(bool $public): void
     {
-        $branch = $this->request('/api/branch/'.$this->branch, 'GET');
-
-        $this->request('/api/branch/'.$this->branch, 'PUT', [], [
-            'name' => $branch->name,
-            'steps' => $branch->steps,
-            'currency' => $branch->currency,
-            'ordering' => $branch->ordering,
-            'public' => $public,
-            'pricelist' => $branch->pricelist,
-            'content' => $branch->content,
-        ]);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $branch = $em->getRepository(Branch::class)->find($this->branch);
+        $branch->setPublic($public);
+        $em->flush();
     }
 }

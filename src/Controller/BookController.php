@@ -108,7 +108,7 @@ class BookController extends AbstractController
     #[Route(path: '/inventory/found/{book}', methods: ['PUT'])]
     public function inventoryFound(Book $book, ManagerRegistry $manager): JsonResponse
     {
-        $inventory = $manager->getRepository(Inventory::class)->findActive($this->getUser()->getBranch());
+        $inventory = $manager->getRepository(Inventory::class)->findOneBy(['branch' => $this->getUser()->getBranch(), 'endedAt' => null]);
         $inventory->setFound($book->getInventory() ? $inventory->getFound() - 1 : $inventory->getFound() + 1);
 
         $book->setInventory($book->getInventory() ? null : true);
@@ -124,7 +124,7 @@ class BookController extends AbstractController
     #[Route(path: '/inventory/notfound/{book}', methods: ['PUT'])]
     public function inventoryNotFound(Book $book, ManagerRegistry $manager): JsonResponse
     {
-        $inventory = $manager->getRepository(Inventory::class)->findActive($this->getUser()->getBranch());
+        $inventory = $manager->getRepository(Inventory::class)->findOneBy(['branch' => $this->getUser()->getBranch(), 'endedAt' => null]);
         $inventory->setNotFound(false === $book->getInventory() ? $inventory->getNotFound() - 1 : $inventory->getNotFound() + 1);
 
         $book->setInventory(false === $book->getInventory() ? null : false);
