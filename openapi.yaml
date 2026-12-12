@@ -1154,7 +1154,6 @@ components:
                 - cond
                 - tags
                 - recommendation
-                - format
             properties:
                 added:
                     type: object
