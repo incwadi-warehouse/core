@@ -42,46 +42,6 @@ class BookController extends AbstractController
     }
 
     /**
-     * @Security("is_granted('ROLE_USER')")
-     */
-    #[Route(path: '/new', methods: ['POST'])]
-    public function new(Request $request, ManagerRegistry $manager): JsonResponse
-    {
-        $em = $manager->getManager();
-
-        $book = new Book();
-        $book->setBranch(
-            $this->getUser()->getBranch()
-        );
-        $form = $this->createForm(BookType::class, $book);
-
-        $form->submit(
-            json_decode(
-                $request->getContent(),
-                true
-            )
-        );
-
-        $existingBook = $em->getRepository(Book::class)->findDuplicate($book);
-        if (null !== $existingBook) {
-            return $this->json([
-                'msg' => 'Book not saved, because it exists already!',
-            ], 409);
-        }
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($book);
-            $em->flush();
-
-            return $this->json($book);
-        }
-
-        return $this->json([
-            'msg' => 'Please enter a valid book!',
-        ], 400);
-    }
-
-    /**
      * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
      */
     #[Route(path: '/{id}', methods: ['PUT'])]
