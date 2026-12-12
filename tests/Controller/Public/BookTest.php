@@ -235,7 +235,6 @@ class BookTest extends WebTestCase
             'removed' => false,
             'releaseYear' => 2019,
             'added' => 859,
-            'cond' => null,
             'tags' => null,
             'subtitle' => 'Subtitle',
             'format' => $this->formatId,
