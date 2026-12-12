@@ -7,6 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 class FormatTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
+    use BookFixtureTrait;
 
     public function testScenario()
     {
@@ -59,21 +60,7 @@ class FormatTest extends WebTestCase
 
         $formatId = $request->id;
 
-        // new book
-        $date = new \DateTime();
-        $request = $this->request('/api/book/new', 'POST', [], [
-            'title' => 'title',
-            'author' => 'surname,firstname',
-            'price' => '1.00',
-            'sold' => false,
-            'releaseYear' => 2019,
-            'added' => $date->getTimestamp(),
-            'format' => $formatId
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $id = $request->id;
+        $id = $this->createBookFixture($formatId);
 
         // delete book
         $request = $this->request('/api/book/'.$id, 'DELETE');

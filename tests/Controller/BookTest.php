@@ -7,6 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 class BookTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
+    use BookFixtureTrait;
 
     protected int $formatId;
 
@@ -35,44 +36,7 @@ class BookTest extends WebTestCase
     public function testScenario()
     {
         // new
-        $request = $this->request('/api/book/new', 'POST', [], [
-            'title' => 'title',
-            'author' => 'surname,firstname',
-            'price' => '1.00',
-            'sold' => false,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 859,
-            'tags' => [],
-            'subtitle' => 'Subtitle',
-            'format' => $this->formatId,
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsString($request->id);
-        if ($request->branch) {
-            $this->assertIsInt($request->branch->id);
-            $this->assertIsString($request->branch->name);
-        }
-        $this->assertIsInt($request->added);
-        $this->assertEquals('title', $request->title);
-        if (null !== $request->shortDescription) {
-            $this->assertTrue(isset($request->shortDescription));
-        }
-        $this->assertEquals('firstname', $request->author->firstname);
-        $this->assertEquals('surname', $request->author->surname);
-        $this->assertEquals('1.00', $request->price);
-        $this->assertFalse($request->sold);
-        $this->assertNull($request->soldOn);
-        $this->assertFalse($request->removed);
-        $this->assertNull($request->removedOn);
-        $this->assertFalse($request->reserved);
-        $this->assertNull($request->reservedAt);
-        $this->assertEquals(2019, $request->releaseYear);
-        $this->assertEquals(0, count($request->tags));
-        $this->assertEquals('Subtitle', $request->subtitle);
-
-        $id = $request->id;
+        $id = $this->createBookFixture($this->formatId);
 
         // edit
         $request = $this->request('/api/book/'.$id, 'PUT', [], [
@@ -202,22 +166,10 @@ class BookTest extends WebTestCase
 
     public function testDuplicate()
     {
-        $request = $this->request('/api/book/new', 'POST', [], [
-            'title' => 'title',
-            'author' => 'surname,firstname',
-            'price' => '1.00',
-            'sold' => false,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 4758,
-            'format' => $this->formatId
-        ]);
+        $id = $this->createBookFixture($this->formatId, 'title');
+        $otherId = $this->createBookFixture($this->formatId, 'other');
 
-        $id = $request->id;
-
-        $this->assertIsString($request->id);
-
-        $request = $this->request('/api/book/new', 'POST', [], [
+        $request = $this->request('/api/book/'.$otherId, 'PUT', [], [
             'title' => 'title',
             'author' => 'surname,firstname',
             'price' => '1.00',
@@ -231,7 +183,8 @@ class BookTest extends WebTestCase
         $this->assertEquals('Book not saved, because it exists already!', $request->msg);
 
         // delete
-        $request = $this->request('/api/book/'.$id, 'DELETE');
+        $this->request('/api/book/'.$id, 'DELETE');
+        $request = $this->request('/api/book/'.$otherId, 'DELETE');
 
         $this->assertEquals('The book was successfully deleted.', $request->msg);
     }
@@ -256,17 +209,7 @@ class BookTest extends WebTestCase
     {
         $title = 'find-'.uniqid();
 
-        $request = $this->request('/api/book/new', 'POST', [], [
-            'title' => $title,
-            'author' => 'surname,firstname',
-            'price' => '1.00',
-            'sold' => false,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 12345,
-            'format' => $this->formatId,
-        ]);
-        $id = $request->id;
+        $id = $this->createBookFixture($this->formatId, $title);
 
         $this->request('/api/book/sell/'.$id, 'PUT');
 
