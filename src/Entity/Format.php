@@ -26,9 +26,6 @@ class Format implements \JsonSerializable
     /**
      * @var Collection<Book>
      */
-    /**
-     * @var Collection<Book>
-     */
     #[ORM\OneToMany(targetEntity: Book::class, mappedBy: 'format')]
     private Collection $books;
 
