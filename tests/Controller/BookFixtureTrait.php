@@ -4,11 +4,25 @@ namespace App\Tests\Controller;
 
 use App\Entity\Author;
 use App\Entity\Book;
+use App\Entity\Branch;
 use App\Entity\Format;
 use Doctrine\ORM\EntityManagerInterface;
 
 trait BookFixtureTrait
 {
+    private function createFormatFixture(int $branchId, string $name = 'name'): int
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+
+        $format = new Format();
+        $format->setName($name);
+        $format->setBranch($em->getRepository(Branch::class)->find($branchId));
+        $em->persist($format);
+        $em->flush();
+
+        return $format->getId();
+    }
+
     private function createBookFixture(int $formatId, string $title = 'title', bool $sold = false): string
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);

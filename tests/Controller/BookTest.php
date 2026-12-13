@@ -15,13 +15,9 @@ class BookTest extends WebTestCase
     {
         $this->buildClient();
 
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
+        $request = $this->request('/api/me', 'GET');
 
-        $this->assertTrue(isset($request->id));
-
-        $this->formatId = $request->id;
+        $this->formatId = $this->createFormatFixture($request->branch->id);
     }
 
     public function tearDown(): void
