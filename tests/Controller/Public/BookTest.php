@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller\Public;
 
+use App\Entity\Book;
 use App\Entity\Branch;
 use App\Tests\Controller\BookFixtureTrait;
 use Doctrine\ORM\EntityManagerInterface;
@@ -108,7 +109,7 @@ class BookTest extends WebTestCase
 
         $this->assertEquals(1, $this->findPublic($title)->counter);
 
-        foreach (['sell', 'reserve', 'remove'] as $action) {
+        foreach (['sell', 'reserve'] as $action) {
             $this->request('/api/book/'.$action.'/'.$id, 'PUT');
 
             $this->assertEquals(0, $this->findPublic($title)->counter, 'Book visible after '.$action);
@@ -116,6 +117,15 @@ class BookTest extends WebTestCase
             $this->request('/api/book/'.$action.'/'.$id, 'PUT');
 
             $this->assertEquals(1, $this->findPublic($title)->counter, 'Book not visible after reverting '.$action);
+        }
+
+        foreach ([true, false] as $removed) {
+            $em = static::getContainer()->get(EntityManagerInterface::class);
+            $book = $em->getRepository(Book::class)->find($id);
+            $book->setRemoved($removed);
+            $em->flush();
+
+            $this->assertEquals($removed ? 0 : 1, $this->findPublic($title)->counter);
         }
     }
 
