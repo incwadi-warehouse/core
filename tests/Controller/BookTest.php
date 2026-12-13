@@ -38,33 +38,7 @@ class BookTest extends WebTestCase
     public function testScenario()
     {
         // new
-        $id = $this->createBookFixture($this->formatId);
-
-        // show
-        $request = $this->request('/api/book/'.$id, 'GET');
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsString($request->id);
-        if ($request->branch) {
-            $this->assertIsInt($request->branch->id);
-            $this->assertIsString($request->branch->name);
-        }
-        $this->assertIsInt($request->added);
-        $this->assertEquals('title', $request->title);
-        if (null !== $request->shortDescription) {
-            $this->assertTrue(isset($request->shortDescription));
-        }
-        $this->assertEquals('firstname', $request->author->firstname);
-        $this->assertEquals('surname', $request->author->surname);
-        $this->assertFalse($request->sold);
-        $this->assertNull($request->soldOn);
-        $this->assertFalse($request->removed);
-        $this->assertNull($request->removedOn);
-        $this->assertFalse($request->reserved);
-        $this->assertNull($request->reservedAt);
-        $this->assertEquals(2019, $request->releaseYear);
-        $this->assertEquals(0, count($request->tags));
-        $this->assertEquals('Subtitle', $request->subtitle);
+        $this->createBookFixture($this->formatId);
 
         // find
         $request = $this->request('/api/book/find', 'GET', [

@@ -30,13 +30,4 @@ class BookController extends AbstractController
                 )
         );
     }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and book.getBranch() === user.getBranch() or is_granted('ROLE_ADMIN')")
-     */
-    #[Route(path: '/{id}', methods: ['GET'])]
-    public function show(Book $book): JsonResponse
-    {
-        return $this->json($book);
-    }
 }
