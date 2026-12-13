@@ -3,12 +3,14 @@
 namespace App\Tests\Controller\Public;
 
 use App\Entity\Branch;
+use App\Tests\Controller\BookFixtureTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class BookTest extends WebTestCase
 {
     use \Baldeweg\Bundle\ApiBundle\ApiTestTrait;
+    use BookFixtureTrait;
 
     private int $branch;
 
@@ -35,25 +37,8 @@ class BookTest extends WebTestCase
 
         $this->formatId = $request->id;
 
-        // new book
         $date = new \DateTime();
-        $request = $this->request('/api/book/new', 'POST', [], [
-            'title' => 'title '.$date->getTimestamp(),
-            'author' => 'surname,firstname',
-            'genre' => null,
-            'price' => '1.00',
-            'sold' => false,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 859,
-            'tags' => null,
-            'subtitle' => 'Subtitle',
-            'format' => $this->formatId
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $this->book = $request->id;
+        $this->book = $this->createBookFixture($this->formatId, 'title '.$date->getTimestamp());
     }
 
     public function tearDown(): void
@@ -195,22 +180,7 @@ class BookTest extends WebTestCase
     {
         $title = 'find-'.uniqid();
 
-        $request = $this->request('/api/book/new', 'POST', [], [
-            'title' => $title,
-            'author' => 'surname,firstname',
-            'genre' => null,
-            'price' => '1.00',
-            'sold' => false,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 859,
-            'tags' => null,
-            'subtitle' => 'Subtitle',
-            'format' => $this->formatId,
-        ]);
-
-        $this->assertIsString($request->id);
-        $this->extraBooks[] = $request->id;
+        $this->extraBooks[] = $this->createBookFixture($this->formatId, $title);
 
         return $title;
     }

@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Tests\Controller;
+
+use App\Entity\Author;
+use App\Entity\Book;
+use App\Entity\Format;
+use Doctrine\ORM\EntityManagerInterface;
+
+trait BookFixtureTrait
+{
+    private function createBookFixture(int $formatId, string $title = 'title'): string
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $format = $em->getRepository(Format::class)->find($formatId);
+
+        $author = $em->getRepository(Author::class)->findOneBy([
+            'firstname' => 'firstname',
+            'surname' => 'surname',
+        ]) ?? (new Author())->setFirstname('firstname')->setSurname('surname');
+
+        $book = new Book();
+        $book->setBranch($format->getBranch());
+        $book->setFormat($format);
+        $book->setAuthor($author);
+        $book->setTitle($title);
+        $book->setPrice(1.0);
+        $book->setReleaseYear(2019);
+        $book->setSubtitle('Subtitle');
+
+        $em->persist($author);
+        $em->persist($book);
+        $em->flush();
+
+        return $book->getId();
+    }
+}
