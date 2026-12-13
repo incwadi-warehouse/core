@@ -85,29 +85,4 @@ class Genre implements \JsonSerializable
     {
         return $this->books;
     }
-
-    /**
-     * @param Book[]|Collection<int, Book> $book
-     */
-    public function addBook(array|Collection $book): self
-    {
-        if (!$this->books->contains($book)) {
-            $this->books[] = $book;
-            $book->setGenre($this);
-        }
-
-        return $this;
-    }
-
-    public function removeBook(Book $book): self
-    {
-        if ($this->books->contains($book)) {
-            $this->books->removeElement($book);
-            if ($book->getGenre() === $this) {
-                $book->setGenre(null);
-            }
-        }
-
-        return $this;
-    }
 }

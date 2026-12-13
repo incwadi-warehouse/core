@@ -16,11 +16,6 @@ class Branch implements \JsonSerializable
      */
     public final const CURRENCIES = ['EUR', 'USD'];
 
-    /**
-     * @var string[]
-     */
-    public final const ORDER_BY = ['name', 'books'];
-
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(type: Types::INTEGER)]
