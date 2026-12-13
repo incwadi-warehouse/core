@@ -81,9 +81,6 @@ class Book implements \JsonSerializable
     /**
      * @var Collection<Tag>
      */
-    /**
-     * @var Collection<Tag>
-     */
     #[ORM\ManyToMany(targetEntity: Tag::class, inversedBy: 'books')]
     private Collection $tags;
 

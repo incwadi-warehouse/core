@@ -26,9 +26,6 @@ class Tag implements \JsonSerializable
     /**
      * @var Collection<Book>
      */
-    /**
-     * @var Collection<Book>
-     */
     #[ORM\ManyToMany(targetEntity: Book::class, mappedBy: 'tags')]
     private Collection $books;
 

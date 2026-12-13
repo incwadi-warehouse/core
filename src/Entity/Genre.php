@@ -28,9 +28,6 @@ class Genre implements \JsonSerializable
     /**
      * @var Collection<Book>
      */
-    /**
-     * @var Collection<Book>
-     */
     #[ORM\OneToMany(targetEntity: Book::class, mappedBy: 'genre')]
     private Collection $books;
 
