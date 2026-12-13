@@ -46,9 +46,7 @@ class BookTest extends WebTestCase
     {
         $this->removeBooksOfFormat($this->formatId);
 
-        $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
+        $this->removeFormat($this->formatId);
 
         parent::tearDown();
     }

@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\Book;
 use App\Entity\Format;
 use App\Form\FormatType;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
@@ -82,30 +81,6 @@ class FormatController extends AbstractController
 
         return $this->json([
             'msg' => 'Please enter a valid format!',
-        ]);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_ADMIN') and format.getBranch() === user.getBranch()")
-     */
-    #[Route(path: '/{id}', methods: ['DELETE'])]
-    public function delete(Format $format, ManagerRegistry $manager): JsonResponse
-    {
-        $em = $manager->getManager();
-        $books = $em->getRepository(Book::class)->findBy(
-            [
-                'format' => $format,
-            ]
-        );
-        foreach ($books as $book) {
-            $book->setFormat(null);
-        }
-
-        $em->remove($format);
-        $em->flush();
-
-        return $this->json([
-            'msg' => 'The format was deleted successfully.',
         ]);
     }
 }

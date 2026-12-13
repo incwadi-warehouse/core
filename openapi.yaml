@@ -374,41 +374,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
-        delete:
-            tags:
-                - format
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  description: Id of the format
-                  schema:
-                    type: integer
-            description: Delete a format
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                type: object
-                                required:
-                                    - msg
-                                properties:
-                                    msg:
-                                        type: string
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-                "404":
-                    description: Not Found
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
 
     # book
     /book/find:
