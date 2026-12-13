@@ -3,11 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Format;
-use App\Form\FormatType;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -26,35 +24,5 @@ class FormatController extends AbstractController
                 ['name' => 'ASC']
             ),
         );
-    }
-
-    /**
-     * @Security("is_granted('ROLE_ADMIN')")
-     */
-    #[Route(path: '/new', methods: ['POST'])]
-    public function new(Request $request, ManagerRegistry $manager): JsonResponse
-    {
-        $format = new Format();
-        $format->setBranch($this->getUser()->getBranch());
-
-        $form = $this->createForm(FormatType::class, $format);
-
-        $form->submit(
-            json_decode(
-                $request->getContent(),
-                true
-            )
-        );
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $manager->getManager();
-            $em->persist($format);
-            $em->flush();
-
-            return $this->json($format);
-        }
-
-        return $this->json([
-            'msg' => 'Please enter a valid format!',
-        ], 400);
     }
 }

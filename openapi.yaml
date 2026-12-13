@@ -283,30 +283,6 @@ paths:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
 
-    /format/new:
-        post:
-            tags:
-                - format
-            description: Create a new format
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: "#/components/schemas/FormatRequest"
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/FormatResponse"
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-
     /format/{id}:
         get:
             tags:

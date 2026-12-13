@@ -30,13 +30,7 @@ class BookTest extends WebTestCase
 
         $this->branch = $request->branch->id;
 
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $this->formatId = $request->id;
+        $this->formatId = $this->createFormatFixture($this->branch);
 
         $date = new \DateTime();
         $this->book = $this->createBookFixture($this->formatId, 'title '.$date->getTimestamp());
