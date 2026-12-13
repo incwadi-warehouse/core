@@ -4,19 +4,17 @@ namespace App\Controller;
 
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use App\Form\ProfilePasswordType;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\Persistence\ManagerRegistry;
 
 #[Route(path: '/api')]
 class CoreController extends AbstractController
 {
-    /**
-     * @Security("is_granted('ROLE_USER')")
-     */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/me', methods: ['GET'])]
     public function me(): JsonResponse
     {
@@ -30,9 +28,7 @@ class CoreController extends AbstractController
         ]);
     }
 
-    /**
-     * @Security("is_granted('ROLE_USER')")
-     */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/password', methods: ['PUT'])]
     public function password(Request $request, UserPasswordHasherInterface $encoder, ManagerRegistry $manager): JsonResponse
     {

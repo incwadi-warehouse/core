@@ -3,19 +3,17 @@
 namespace App\Controller;
 
 use App\Entity\Book;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Doctrine\Persistence\ManagerRegistry;
 
 #[Route(path: '/api/book')]
 class BookController extends AbstractController
 {
-    /**
-     * @Security("is_granted('ROLE_USER')")
-     */
+    #[IsGranted('ROLE_USER')]
     #[Route(path: '/find', methods: ['GET'])]
     public function find(Request $request, ManagerRegistry $manager): JsonResponse
     {

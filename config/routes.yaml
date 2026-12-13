@@ -4,8 +4,3 @@ controllers:
 
 api_login_check:
     path: /api/login_check
-
-password:
-  path: /api/password
-  controller: Baldeweg\Bundle\ExtraBundle\Service\PasswordUser::password
-  methods: PUT
