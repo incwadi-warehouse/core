@@ -57,30 +57,4 @@ class FormatController extends AbstractController
             'msg' => 'Please enter a valid format!',
         ], 400);
     }
-
-    /**
-     * @Security("is_granted('ROLE_ADMIN') and format.getBranch() === user.getBranch()")
-     */
-    #[Route(path: '/{id}', methods: ['PUT'])]
-    public function edit(Request $request, Format $format, ManagerRegistry $manager): JsonResponse
-    {
-        $form = $this->createForm(FormatType::class, $format);
-
-        $form->submit(
-            json_decode(
-                $request->getContent(),
-                true
-            )
-        );
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em = $manager->getManager();
-            $em->flush();
-
-            return $this->json($format);
-        }
-
-        return $this->json([
-            'msg' => 'Please enter a valid format!',
-        ]);
-    }
 }

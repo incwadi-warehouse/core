@@ -27,15 +27,6 @@ class FormatTest extends WebTestCase
 
         $id = $request->id;
 
-        // edit
-        $request = $this->request('/api/format/'.$id, 'PUT', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsInt($request->id);
-        $this->assertEquals('name', $request->name);
-
         $this->removeFormat($id);
     }
 }
