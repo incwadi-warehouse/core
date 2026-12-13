@@ -30,15 +30,6 @@ class FormatController extends AbstractController
     }
 
     /**
-     * @Security("is_granted('ROLE_USER') and format.getBranch() === user.getBranch()")
-     */
-    #[Route(path: '/{id}', methods: ['GET'])]
-    public function show(Format $format): JsonResponse
-    {
-        return $this->json($format);
-    }
-
-    /**
      * @Security("is_granted('ROLE_ADMIN')")
      */
     #[Route(path: '/new', methods: ['POST'])]
