@@ -54,4 +54,11 @@ trait BookFixtureTrait
         }
         $em->flush();
     }
+
+    private function removeFormat(int $formatId): void
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->remove($em->getRepository(Format::class)->find($formatId));
+        $em->flush();
+    }
 }

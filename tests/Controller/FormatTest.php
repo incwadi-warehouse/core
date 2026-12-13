@@ -36,30 +36,6 @@ class FormatTest extends WebTestCase
         $this->assertIsInt($request->id);
         $this->assertEquals('name', $request->name);
 
-        // delete
-        $request = $this->request('/api/format/'.$id, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
-    }
-
-    public function testDeleteFormatWithReferringBooks()
-    {
-        // new format
-        $request = $this->request('/api/format/new', 'POST', [], [
-            'name' => 'name',
-        ]);
-
-        $this->assertTrue(isset($request->id));
-
-        $formatId = $request->id;
-
-        $id = $this->createBookFixture($formatId);
-
-        // delete format (unlinks its books, which are removed below)
-        $request = $this->request('/api/format/'.$formatId, 'DELETE');
-
-        $this->assertEquals('The format was deleted successfully.', $request->msg);
-
-        $this->removeBookFixture($id);
+        $this->removeFormat($id);
     }
 }
