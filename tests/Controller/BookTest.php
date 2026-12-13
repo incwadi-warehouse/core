@@ -76,13 +76,6 @@ class BookTest extends WebTestCase
         $this->assertEquals(0, count($request->tags));
         $this->assertEquals('Subtitle 2', $request->subtitle);
 
-        // sell
-        $request = $this->request('/api/book/sell/'.$id, 'PUT');
-        $this->assertTrue($request->sold);
-
-        $request = $this->request('/api/book/sell/'.$id, 'PUT');
-        $this->assertFalse($request->sold);
-
         // reserve
         $request = $this->request('/api/book/reserve/'.$id, 'PUT');
         $this->assertTrue($request->reserved);
@@ -204,7 +197,16 @@ class BookTest extends WebTestCase
 
         $id = $this->createBookFixture($this->formatId, $title);
 
-        $this->request('/api/book/sell/'.$id, 'PUT');
+        $this->request('/api/book/'.$id, 'PUT', [], [
+            'title' => $title,
+            'author' => 'surname,firstname',
+            'price' => '1.00',
+            'sold' => true,
+            'removed' => false,
+            'releaseYear' => 2019,
+            'added' => 4758,
+            'format' => $this->formatId,
+        ]);
 
         $request = $this->request('/api/book/find', 'GET', [
             'options' => json_encode([

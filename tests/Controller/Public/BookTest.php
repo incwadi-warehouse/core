@@ -109,14 +109,21 @@ class BookTest extends WebTestCase
 
         $this->assertEquals(1, $this->findPublic($title)->counter);
 
-        foreach (['sell', 'reserve'] as $action) {
-            $this->request('/api/book/'.$action.'/'.$id, 'PUT');
+        $this->request('/api/book/reserve/'.$id, 'PUT');
 
-            $this->assertEquals(0, $this->findPublic($title)->counter, 'Book visible after '.$action);
+        $this->assertEquals(0, $this->findPublic($title)->counter, 'Book visible after reserve');
 
-            $this->request('/api/book/'.$action.'/'.$id, 'PUT');
+        $this->request('/api/book/reserve/'.$id, 'PUT');
 
-            $this->assertEquals(1, $this->findPublic($title)->counter, 'Book not visible after reverting '.$action);
+        $this->assertEquals(1, $this->findPublic($title)->counter, 'Book not visible after reverting reserve');
+
+        foreach ([true, false] as $sold) {
+            $em = static::getContainer()->get(EntityManagerInterface::class);
+            $book = $em->getRepository(Book::class)->find($id);
+            $book->setSold($sold);
+            $em->flush();
+
+            $this->assertEquals($sold ? 0 : 1, $this->findPublic($title)->counter);
         }
 
         foreach ([true, false] as $removed) {
@@ -133,7 +140,10 @@ class BookTest extends WebTestCase
     {
         $title = $this->createExtraBook();
 
-        $this->request('/api/book/sell/'.$this->extraBooks[0], 'PUT');
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $book = $em->getRepository(Book::class)->find($this->extraBooks[0]);
+        $book->setSold(true);
+        $em->flush();
 
         $request = $this->findPublic($title, [
             ['field' => 'sold', 'operator' => 'eq', 'value' => '1'],
