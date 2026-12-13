@@ -76,13 +76,6 @@ class BookTest extends WebTestCase
         $this->assertEquals(0, count($request->tags));
         $this->assertEquals('Subtitle 2', $request->subtitle);
 
-        // reserve
-        $request = $this->request('/api/book/reserve/'.$id, 'PUT');
-        $this->assertTrue($request->reserved);
-
-        $request = $this->request('/api/book/reserve/'.$id, 'PUT');
-        $this->assertFalse($request->reserved);
-
         // show
         $request = $this->request('/api/book/'.$id, 'GET');
 

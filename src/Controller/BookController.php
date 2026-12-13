@@ -107,25 +107,6 @@ class BookController extends AbstractController
     }
 
     /**
-     * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
-     */
-    #[Route(path: '/reserve/{id}', methods: ['PUT'])]
-    public function reserve(Book $book, ManagerRegistry $manager): JsonResponse
-    {
-        if ($book->getReserved() && $book->getReservation()) {
-            throw new \Error('Can not reserve an already reserved book!', 500);
-        }
-
-        $book->setReserved(!$book->getReserved());
-        $book->setReservedAt(
-            null === $book->getReservedAt() ? new \DateTime() : null
-        );
-        $manager->getManager()->flush();
-
-        return $this->json($book);
-    }
-
-    /**
      * @Security("is_granted('ROLE_ADMIN') and user.getBranch() === book.getBranch()")
      */
     #[Route(path: '/{id}', methods: ['DELETE'])]
