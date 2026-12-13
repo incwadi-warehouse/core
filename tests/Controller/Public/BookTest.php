@@ -116,6 +116,8 @@ class BookTest extends WebTestCase
 
         $this->assertEquals(0, $this->findPublic($title)->counter, 'Book visible after reserve');
 
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $book = $em->getRepository(Book::class)->find($id);
         $book->setReserved(false);
         $em->flush();
 
