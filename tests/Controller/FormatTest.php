@@ -60,6 +60,8 @@ class FormatTest extends WebTestCase
 
         $formatId = $request->id;
 
+        $id = $this->createBookFixture($formatId);
+
         // delete format (removes its books first, the format delete only unlinks them)
         $request = $this->request('/api/format/'.$formatId, 'DELETE');
 
