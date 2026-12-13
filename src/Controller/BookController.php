@@ -109,24 +109,6 @@ class BookController extends AbstractController
     /**
      * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
      */
-    #[Route(path: '/sell/{id}', methods: ['PUT'])]
-    public function sell(Book $book, ManagerRegistry $manager): JsonResponse
-    {
-        $book->setSold(!$book->getSold());
-        $book->setSoldOn(null === $book->getSoldOn() ? new \DateTime() : null);
-
-        $book->setReserved(false);
-        $book->setReservedAt(null);
-        $book->setReservation(null);
-
-        $manager->getManager()->flush();
-
-        return $this->json($book);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
-     */
     #[Route(path: '/reserve/{id}', methods: ['PUT'])]
     public function reserve(Book $book, ManagerRegistry $manager): JsonResponse
     {
