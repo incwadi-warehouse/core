@@ -1,12 +1,5 @@
 FROM php:8.2.36-fpm-alpine3.24
 
-# cron
-COPY docker/php-fpm/crontab.txt /crontab.txt
-COPY docker/php-fpm/script.sh /script.sh
-COPY docker/php-fpm/cron.sh /cron.sh
-RUN chmod 755 /cron.sh /script.sh
-RUN /usr/bin/crontab /crontab.txt
-
 # install packages
 RUN apk --update --no-cache add git
 
