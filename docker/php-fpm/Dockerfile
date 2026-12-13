@@ -14,7 +14,7 @@ RUN apk --update --no-cache add git
 COPY docker/php-fpm/override.ini $PHP_INI_DIR/conf.d/override.ini
 
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions gd pdo_mysql opcache zip intl bcmath tidy gmp apcu imagick
+RUN install-php-extensions gd pdo_mysql opcache zip intl bcmath tidy gmp apcu
 
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 
