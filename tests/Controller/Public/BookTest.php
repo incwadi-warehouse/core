@@ -44,18 +44,8 @@ class BookTest extends WebTestCase
 
     public function tearDown(): void
     {
-        foreach ($this->extraBooks as $id) {
-            $request = $this->request('/api/book/'.$id, 'DELETE');
+        $this->removeBooksOfFormat($this->formatId);
 
-            $this->assertEquals('The book was successfully deleted.', $request->msg);
-        }
-
-        // delete book
-        $request = $this->request('/api/book/'.$this->book, 'DELETE');
-
-        $this->assertEquals('The book was successfully deleted.', $request->msg);
-
-        // delete format
         $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
 
         $this->assertEquals('The format was deleted successfully.', $request->msg);

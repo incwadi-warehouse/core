@@ -105,19 +105,4 @@ class BookController extends AbstractController
             'msg' => 'Please enter a valid book!',
         ]);
     }
-
-    /**
-     * @Security("is_granted('ROLE_ADMIN') and user.getBranch() === book.getBranch()")
-     */
-    #[Route(path: '/{id}', methods: ['DELETE'])]
-    public function delete(Book $book, ManagerRegistry $manager): JsonResponse
-    {
-        $em = $manager->getManager();
-        $em->remove($book);
-        $em->flush();
-
-        return $this->json([
-            'msg' => 'The book was successfully deleted.',
-        ]);
-    }
 }

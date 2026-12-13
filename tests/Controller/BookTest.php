@@ -26,6 +26,8 @@ class BookTest extends WebTestCase
 
     public function tearDown(): void
     {
+        $this->removeBooksOfFormat($this->formatId);
+
         $request = $this->request('/api/format/' . $this->formatId, 'DELETE');
 
         $this->assertEquals('The format was deleted successfully.', $request->msg);
@@ -136,11 +138,6 @@ class BookTest extends WebTestCase
         }
         $this->assertIsInt($request->books[0]->releaseYear);
         $this->assertEquals(0, count($request->books[0]->tags));
-
-        // delete
-        $request = $this->request('/api/book/'.$id, 'DELETE');
-
-        $this->assertEquals('The book was successfully deleted.', $request->msg);
     }
 
     public function testDuplicate()
@@ -160,12 +157,6 @@ class BookTest extends WebTestCase
         ], 409);
 
         $this->assertEquals('Book not saved, because it exists already!', $request->msg);
-
-        // delete
-        $this->request('/api/book/'.$id, 'DELETE');
-        $request = $this->request('/api/book/'.$otherId, 'DELETE');
-
-        $this->assertEquals('The book was successfully deleted.', $request->msg);
     }
 
     public function testFindRequiresAuthentication()
@@ -214,9 +205,5 @@ class BookTest extends WebTestCase
         $this->assertCount(1, $request->books);
         $this->assertEquals($id, $request->books[0]->id);
         $this->assertTrue($request->books[0]->sold);
-
-        $request = $this->request('/api/book/'.$id, 'DELETE');
-
-        $this->assertEquals('The book was successfully deleted.', $request->msg);
     }
 }
