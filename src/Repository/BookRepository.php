@@ -16,11 +16,6 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class BookRepository extends ServiceEntityRepository
 {
-    /**
-     * @var int
-     */
-    public final const KEEP_REMOVED_DAYS = 28;
-
     public function __construct(ManagerRegistry $registry, private readonly Find $find)
     {
         parent::__construct($registry, Book::class);
@@ -132,66 +127,5 @@ class BookRepository extends ServiceEntityRepository
         }
 
         return $processed;
-    }
-
-    public function deleteBooks(int $clearLimit = self::KEEP_REMOVED_DAYS): void
-    {
-        $qb = $this->getEntityManager()->createQueryBuilder();
-
-        $qb->select('b');
-        $qb->from('App:Book', 'b');
-        $qb->where(
-            $qb->expr()->orX(
-                $qb->expr()->lte('b.soldOn', ':date'),
-                $qb->expr()->lte('b.removedOn', ':date')
-            )
-        );
-        $date = new \DateTime();
-        $date->sub(new \DateInterval('P'.$clearLimit.'D'));
-
-        $qb->setParameter('date', $date);
-
-        $query = $qb->getQuery();
-        $books = $query->getResult();
-
-        foreach ($books as $item) {
-            $this->deleteBook($item);
-        }
-
-        $this->getEntityManager()->flush();
-    }
-
-    public function deleteBooksByBranch(Branch $branch): void
-    {
-        $qb = $this->getEntityManager()->createQueryBuilder();
-
-        $qb->select('b');
-        $qb->from('App:Book', 'b');
-        $qb->where(
-            $qb->expr()->andX(
-                $qb->expr()->orX(
-                    $qb->expr()->eq('b.sold', ':state'),
-                    $qb->expr()->eq('b.removed', ':state')
-                ),
-                $qb->expr()->eq('b.branch', ':branch')
-            )
-        );
-
-        $qb->setParameter('state', true);
-        $qb->setParameter('branch', $branch);
-
-        $query = $qb->getQuery();
-        $books = $query->getResult();
-
-        foreach ($books as $item) {
-            $this->deleteBook($item);
-        }
-
-        $this->getEntityManager()->flush();
-    }
-
-    private function deleteBook(Book $book): void
-    {
-        $this->getEntityManager()->remove($book);
     }
 }
