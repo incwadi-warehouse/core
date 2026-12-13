@@ -123,26 +123,6 @@ class Reservation implements \JsonSerializable
         return $this->books;
     }
 
-    public function addBook(Book $book): self
-    {
-        if (!$this->books->contains($book)) {
-            $this->books[] = $book;
-            $book->setReservation($this);
-        }
-
-        return $this;
-    }
-
-    public function removeBook(Book $book): self
-    {
-        // set the owning side to null (unless already changed)
-        if ($this->books->removeElement($book) && $book->getReservation() === $this) {
-            $book->setReservation(null);
-        }
-
-        return $this;
-    }
-
     public function getSalutation(): ?string
     {
         return $this->salutation;

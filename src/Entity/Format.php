@@ -82,26 +82,4 @@ class Format implements \JsonSerializable
     {
         return $this->books;
     }
-
-    /**
-     * @param Book[]|Collection<int, Book> $book
-     */
-    public function addBook(array|Collection $book): self
-    {
-        if (!$this->books->contains($book)) {
-            $this->books[] = $book;
-            $book->setFormat($this);
-        }
-
-        return $this;
-    }
-
-    public function removeBook(Book $book): self
-    {
-        if ($this->books->removeElement($book) && $book->getFormat() === $this) {
-            $book->setFormat(null);
-        }
-
-        return $this;
-    }
 }
