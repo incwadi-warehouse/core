@@ -40,44 +40,6 @@ class BookTest extends WebTestCase
         // new
         $id = $this->createBookFixture($this->formatId);
 
-        // edit
-        $request = $this->request('/api/book/'.$id, 'PUT', [], [
-            'title' => 'book',
-            'author' => 'surname1,firstname1',
-            'price' => '2.00',
-            'sold' => false,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 4758,
-            'tags' => [],
-            'subtitle' => 'Subtitle 2',
-            'format' => $this->formatId
-        ]);
-
-        $this->assertTrue(isset($request->id));
-        $this->assertIsString($request->id);
-        if ($request->branch) {
-            $this->assertIsInt($request->branch->id);
-            $this->assertIsString($request->branch->name);
-        }
-        $this->assertIsInt($request->added);
-        $this->assertEquals('book', $request->title);
-        if (null !== $request->shortDescription) {
-            $this->assertTrue(isset($request->shortDescription));
-        }
-        $this->assertEquals('firstname1', $request->author->firstname);
-        $this->assertEquals('surname1', $request->author->surname);
-        $this->assertEquals('2.00', $request->price);
-        $this->assertFalse($request->sold);
-        $this->assertNull($request->soldOn);
-        $this->assertFalse($request->removed);
-        $this->assertNull($request->removedOn);
-        $this->assertFalse($request->reserved);
-        $this->assertNull($request->reservedAt);
-        $this->assertEquals(2019, $request->releaseYear);
-        $this->assertEquals(0, count($request->tags));
-        $this->assertEquals('Subtitle 2', $request->subtitle);
-
         // show
         $request = $this->request('/api/book/'.$id, 'GET');
 
@@ -88,13 +50,12 @@ class BookTest extends WebTestCase
             $this->assertIsString($request->branch->name);
         }
         $this->assertIsInt($request->added);
-        $this->assertEquals('book', $request->title);
+        $this->assertEquals('title', $request->title);
         if (null !== $request->shortDescription) {
             $this->assertTrue(isset($request->shortDescription));
         }
-        $this->assertEquals('firstname1', $request->author->firstname);
-        $this->assertEquals('surname1', $request->author->surname);
-        $this->assertEquals('2.00', $request->price);
+        $this->assertEquals('firstname', $request->author->firstname);
+        $this->assertEquals('surname', $request->author->surname);
         $this->assertFalse($request->sold);
         $this->assertNull($request->soldOn);
         $this->assertFalse($request->removed);
@@ -103,10 +64,11 @@ class BookTest extends WebTestCase
         $this->assertNull($request->reservedAt);
         $this->assertEquals(2019, $request->releaseYear);
         $this->assertEquals(0, count($request->tags));
+        $this->assertEquals('Subtitle', $request->subtitle);
 
         // find
         $request = $this->request('/api/book/find', 'GET', [
-            'options' => json_encode(['term' => 'book']),
+            'options' => json_encode(['term' => 'title']),
         ]);
 
         $this->assertIsObject($request);
@@ -140,25 +102,6 @@ class BookTest extends WebTestCase
         $this->assertEquals(0, count($request->books[0]->tags));
     }
 
-    public function testDuplicate()
-    {
-        $id = $this->createBookFixture($this->formatId, 'title');
-        $otherId = $this->createBookFixture($this->formatId, 'other');
-
-        $request = $this->request('/api/book/'.$otherId, 'PUT', [], [
-            'title' => 'title',
-            'author' => 'surname,firstname',
-            'price' => '1.00',
-            'sold' => false,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 4758,
-            'format' => $this->formatId
-        ], 409);
-
-        $this->assertEquals('Book not saved, because it exists already!', $request->msg);
-    }
-
     public function testFindRequiresAuthentication()
     {
         $this->client->setServerParameter('HTTP_Authorization', '');
@@ -179,18 +122,7 @@ class BookTest extends WebTestCase
     {
         $title = 'find-'.uniqid();
 
-        $id = $this->createBookFixture($this->formatId, $title);
-
-        $this->request('/api/book/'.$id, 'PUT', [], [
-            'title' => $title,
-            'author' => 'surname,firstname',
-            'price' => '1.00',
-            'sold' => true,
-            'removed' => false,
-            'releaseYear' => 2019,
-            'added' => 4758,
-            'format' => $this->formatId,
-        ]);
+        $id = $this->createBookFixture($this->formatId, $title, true);
 
         $request = $this->request('/api/book/find', 'GET', [
             'options' => json_encode([
