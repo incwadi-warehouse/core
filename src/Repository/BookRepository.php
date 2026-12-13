@@ -190,22 +190,6 @@ class BookRepository extends ServiceEntityRepository
         $this->getEntityManager()->flush();
     }
 
-    public function findDuplicate(Book $book)
-    {
-        return $this->findOneBy(
-            [
-                'branch' => $book->getBranch(),
-                'title' => $book->getTitle(),
-                'author' => $book->getAuthor(),
-                'genre' => $book->getGenre(),
-                'sold' => $book->getSold(),
-                'removed' => $book->getRemoved(),
-                'releaseYear' => $book->getReleaseYear(),
-                'format' => $book->getFormat(),
-            ]
-        );
-    }
-
     private function deleteBook(Book $book): void
     {
         $this->getEntityManager()->remove($book);

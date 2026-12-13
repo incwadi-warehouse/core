@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Entity\Book;
-use App\Form\BookType;
 use Sensio\Bundle\FrameworkExtraBundle\Configuration\Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -39,70 +38,5 @@ class BookController extends AbstractController
     public function show(Book $book): JsonResponse
     {
         return $this->json($book);
-    }
-
-    /**
-     * @Security("is_granted('ROLE_USER') and user.getBranch() === book.getBranch()")
-     */
-    #[Route(path: '/{id}', methods: ['PUT'])]
-    public function edit(Request $request, Book $book, ManagerRegistry $manager): JsonResponse
-    {
-        $em = $manager->getManager();
-        $form = $this->createForm(BookType::class, $book);
-
-        $form->submit(
-            json_decode(
-                $request->getContent(),
-                true
-            )
-        );
-
-        $existingBook = $em->getRepository(Book::class)->findDuplicate($book);
-        if (null !== $existingBook && $existingBook->getId() !== $book->getId()) {
-            return $this->json([
-            'msg' => 'Book not saved, because it exists already!',
-            ], 409);
-        }
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            // sold
-            if (true === $book->getSold() && null === $book->getSoldOn()) {
-                $book->setSoldOn(new \DateTime());
-            }
-
-            // revert sold
-            if (false === $book->getSold() && null !== $book->getSoldOn()) {
-                $book->setSoldOn(null);
-            }
-
-            // removed
-            if (true === $book->getRemoved() && null === $book->getRemovedOn()) {
-                $book->setRemovedOn(new \DateTime());
-            }
-
-            // revert removed
-            if (false === $book->getRemoved() && null !== $book->getRemovedOn()) {
-                $book->setRemovedOn(null);
-            }
-
-            // reserved
-            if (true === $book->getReserved() && null === $book->getReservedAt()) {
-                $book->setReservedAt(new \DateTime());
-            }
-
-            // revert reserved
-            if (false === $book->getReserved() && null !== $book->getReservedAt()) {
-                $book->setReservedAt(null);
-                $book->setReservation(null);
-            }
-
-            $em->flush();
-
-            return $this->json($book);
-        }
-
-        return $this->json([
-            'msg' => 'Please enter a valid book!',
-        ]);
     }
 }

@@ -9,7 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 
 trait BookFixtureTrait
 {
-    private function createBookFixture(int $formatId, string $title = 'title'): string
+    private function createBookFixture(int $formatId, string $title = 'title', bool $sold = false): string
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $format = $em->getRepository(Format::class)->find($formatId);
@@ -27,6 +27,10 @@ trait BookFixtureTrait
         $book->setPrice(1.0);
         $book->setReleaseYear(2019);
         $book->setSubtitle('Subtitle');
+        $book->setSold($sold);
+        if ($sold) {
+            $book->setSoldOn(new \DateTime());
+        }
 
         $em->persist($author);
         $em->persist($book);

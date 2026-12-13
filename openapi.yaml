@@ -497,43 +497,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: "#/components/schemas/ErrorResponse"
-        put:
-            tags:
-                - book
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  description: Id of the book
-                  schema:
-                    type: integer
-            description: Edit a book
-            requestBody:
-                required: true
-                content:
-                    application/json:
-                        schema:
-                            $ref: "#/components/schemas/BookRequest"
-            responses:
-                "200":
-                    description: Success
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/BookResponse"
-                "401":
-                    description: Access token is missing or invalid
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-                "404":
-                    description: Not Found
-                    content:
-                        application/json:
-                            schema:
-                                $ref: "#/components/schemas/ErrorResponse"
-
     # branch
     /branch/:
         get:
