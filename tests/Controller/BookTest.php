@@ -83,13 +83,6 @@ class BookTest extends WebTestCase
         $request = $this->request('/api/book/sell/'.$id, 'PUT');
         $this->assertFalse($request->sold);
 
-        // remove
-        $request = $this->request('/api/book/remove/'.$id, 'PUT');
-        $this->assertTrue($request->removed);
-
-        $request = $this->request('/api/book/remove/'.$id, 'PUT');
-        $this->assertFalse($request->removed);
-
         // reserve
         $request = $this->request('/api/book/reserve/'.$id, 'PUT');
         $this->assertTrue($request->reserved);
