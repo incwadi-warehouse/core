@@ -1,4 +1,4 @@
-FROM php:8.3.38-fpm-alpine3.25
+FROM php:8.6.1-fpm-alpine3.25
 
 # install packages
 RUN apk --update --no-cache add git
